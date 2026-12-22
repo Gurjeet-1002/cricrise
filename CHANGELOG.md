@@ -5,6 +5,7 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Coin toss sound: the coin rings when it's flipped and at each bounce, and the app says who won. A sound button turns both off, and the app remembers the choice.
 - Coin toss: one team calls, a 3D coin flips, and the winner is filled in for you. You can still enter a real toss by hand.
 - A more realistic coin, with a ridged edge, raised designs, moving light, a shadow, and a landing that bounces and wobbles. The result is larger, and the winner chooses to bat or bowl right there.
 - Match setup: team names, 2 to 11 players a side with optional names, 1 to 50 overs, and the toss. It saves as you type and explains anything that needs fixing.

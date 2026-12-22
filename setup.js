@@ -147,6 +147,16 @@ function poseCoin(ms, side) {
   $('coin-shadow').style.opacity = .75 - height / 260;
 }
 
+function showSound() {
+  $('mute').classList.toggle('off', !sound.on);
+  $('mute').setAttribute('aria-label', sound.on ? 'Turn sound off' : 'Turn sound on');
+}
+$('mute').addEventListener('click', () => {
+  sound.set(!sound.on);
+  showSound();
+});
+showSound();
+
 function burst() {
   if (reducedMotion.matches) return;
   for (let i = 0; i < 28; i++) {
@@ -182,11 +192,18 @@ $('flip').addEventListener('click', () => {
   $('coin-options').hidden = $('coin-cancel').hidden = $('flip').hidden = true;
   $('coin-result').textContent = `${teamName(draft, caller)} called ${call}`;
 
+  sound.unlock();
+  // When the coin rings: as it's flicked, then each time it hits the ground.
+  const tings = [[0, .7, 1.12], [FLIGHT, 1, 1], [1920, .6, 1.03], [BOUNCED, .35, 1.06]];
   let start = null;
   const frame = (now) => {
     start ??= now;
     const ms = reducedMotion.matches ? SETTLED : Math.min(now - start, SETTLED);
     poseCoin(ms, side);
+    while (tings.length && ms >= tings[0][0]) {
+      const [, loudness, pitch] = tings.shift();
+      if (!reducedMotion.matches || !tings.length) sound.ting(loudness, pitch);
+    }
     if (ms < SETTLED) spin = requestAnimationFrame(frame);
     else land(caller, call, side);
   };
@@ -201,6 +218,7 @@ function land(caller, call, side) {
   fill();
   $('coin-side').textContent = side === 'heads' ? 'Heads!' : 'Tails!';
   $('coin-result').textContent = `${teamName(draft, draft.tossWinner)} won the toss`;
+  sound.say(`${teamName(draft, draft.tossWinner)} won the toss`);
   $('coin-choice').hidden = false;
   navigator.vibrate?.(60);
   burst();
