@@ -13,7 +13,7 @@ Every change to the app is listed here, newest first.
 - Day and night colors in `theme.css`: a light green theme for daytime and a dark theme for evening matches.
 
 ### Decided
-- Name the app CricRise.
+- Name the app CricRise, and rename the GitHub project to `cricrise` to match.
 - Design every screen for phones first, on Android and iPhone.
 - Leave out live streaming, video highlights, and commentary.
 - Add voice calls in Punjabi, Hindi, and English instead of commentary.
