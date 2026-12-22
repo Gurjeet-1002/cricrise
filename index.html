@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CricRise</title>
+  <meta name="description" content="Fast, free scoring for gully and local cricket.">
+  <meta name="theme-color" content="#10151f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Set the saved mode before anything is drawn, so the screen doesn't flash.
+    try {
+      const saved = localStorage.getItem('cricrise.theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch {}
+  </script>
+</head>
+<body>
+
+  <button id="splash" class="splash" type="button" aria-label="CricRise. Tap to continue">
+    <span class="stage" aria-hidden="true">
+      <span class="scene">
+        <span class="stump s1"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="stump s2"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="stump s3"><i></i><i></i><i></i><i></i><i></i></span>
+      </span>
+      <span class="drop"><span class="ball">
+        <svg viewBox="0 0 100 100" fill="none" stroke="#fff">
+          <g transform="translate(50 50) rotate(35) scale(1.75)">
+            <path d="M-3 -25Q7 0 -3 25" stroke-width="2.4"/>
+            <path d="M-3 -23Q7 0 -3 23" stroke-width="13" stroke-dasharray="2.4 4.2"/>
+          </g>
+        </svg>
+      </span></span>
+    </span>
+    <span class="wordmark" aria-hidden="true">CricRise</span>
+  </button>
+
+  <main id="tutorial" class="tutorial" hidden>
+    <div class="tutorial-top"><button id="skip" class="text-button" type="button">Skip</button></div>
+    <div id="slides" class="slides" tabindex="0" aria-label="How CricRise works">
+      <section class="slide">
+        <div class="art art-teams" aria-hidden="true"><b>Tigers</b><span>vs</span><b>Lions</b><em>10 overs</em></div>
+        <h1>Set up a match fast</h1>
+        <p>Enter two teams, choose the overs, and start. Player names are optional.</p>
+      </section>
+      <section class="slide">
+        <div class="art art-keys" aria-hidden="true"><b>0</b><b>1</b><b>2</b><b class="hit">4</b><b class="hit">6</b><b class="out">Out</b></div>
+        <h1>One tap for every ball</h1>
+        <p>Tap what happened. CricRise adds up the score, the overs, and who is on strike.</p>
+      </section>
+      <section class="slide">
+        <div class="art art-modes" aria-hidden="true"><b class="day">86/3</b><b class="night">86/3</b></div>
+        <h1>Clear by day or night</h1>
+        <p>Switch between day and night mode at any time from the top of the home screen.</p>
+      </section>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button id="next" class="main-button" type="button">Next</button>
+  </main>
+
+  <div id="dashboard" class="dashboard" hidden>
+    <header>
+      <img src="logo.svg" width="40" height="40" alt="">
+      <h1 id="home-title" tabindex="-1">CricRise</h1>
+      <button id="help" class="icon-button" type="button" aria-label="Show the tutorial">
+        <svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.2 2.8c-.8.4-1.2 1-1.2 2M12 17.5v.1"/><circle cx="12" cy="12" r="10"/></svg>
+      </button>
+      <button id="mode" class="icon-button" type="button">
+        <svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+    </header>
+    <main>
+      <button id="new-match" class="start" type="button" data-feature="match">
+        <span><b>Start a new match</b><small>Teams, overs, and toss</small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <h2>Recent matches</h2>
+      <p class="empty">Your matches will show here after you score one.</p>
+      <h2>Everything in CricRise</h2>
+      <div id="tiles" class="tiles"></div>
+    </main>
+  </div>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <h2 id="info-title"></h2>
+    <p id="info-text"></p>
+    <form method="dialog"><button class="main-button">Got it</button></form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

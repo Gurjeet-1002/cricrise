@@ -8,7 +8,7 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-Just started. The name, logo, and color theme are ready; the first screen comes next.
+Just started. The opening screens are ready: 3D logo, tutorial, and dashboard. Match setup comes next.
 
 ## Plan
 

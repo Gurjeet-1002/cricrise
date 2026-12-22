@@ -5,6 +5,9 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- The opening screens: a 3D logo, a three-step tutorial for new users, and a dashboard with every planned feature. Features that aren't built yet are marked "Soon".
+- A day and night button that remembers your choice.
+- App icons for Android and iPhone home screens.
 - The app logo, rising stumps with a red ball, in `logo.svg`.
 - More features in the roadmap: gully rules, resuming a match, mid-match fixes, rain and super overs, saved teams, toss coin, milestone calls, app languages, result images, backup, and a list for later.
 - A roadmap of all planned features in `ROADMAP.md`.
