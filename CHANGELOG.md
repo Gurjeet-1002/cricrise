@@ -5,6 +5,10 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Ball-by-ball scoring for the first innings of a white-ball match: runs, six kinds of wicket, automatic strike changes, and a new bowler each over.
+- Undo, one step at a time, for balls, wickets, and choices of batter or bowler.
+- Matches save after every ball, and the dashboard lists recent ones to continue.
+- Automatic tests for the scoring rules.
 - Match type: white ball (limited overs, one innings each) or Test (two innings each, no over limit).
 - Wide and no-ball rules: the teams choose 0, 1, or 2 runs for each, and whether the ball is bowled again.
 - Players who share a name: teammates each get a number, with the reason explained, and opponents get their team name added automatically, like "Aman (Tigers)".

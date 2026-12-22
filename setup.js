@@ -284,7 +284,18 @@ function showReady() {
       return item;
     }));
   });
+  $('start-scoring').hidden = match.type === 'test';
+  $('test-note').hidden = match.type !== 'test';
   return true;
 }
+
+$('start-scoring').addEventListener('click', () => {
+  const { match } = checkDraft(draft);
+  // Keep the teams for next time, but every match needs its own toss.
+  draft.tossWinner = draft.decision = null;
+  changed();
+  fill();
+  startMatch(match);
+});
 
 fill();

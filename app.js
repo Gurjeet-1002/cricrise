@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 // Saving can fail (for example in private browsing). The app still works without it.
 const store = {
   get(key) { try { return localStorage.getItem('cricrise.' + key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem('cricrise.' + key, value); } catch {} },
+  set(key, value) { try { localStorage.setItem('cricrise.' + key, value); return true; } catch { return false; } },
 };
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -30,7 +30,7 @@ systemDark.addEventListener('change', showMode);
 
 // Screens
 function show(screen) {
-  for (const id of ['tutorial', 'dashboard', 'setup', 'ready']) $(id).hidden = id !== screen;
+  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score']) $(id).hidden = id !== screen;
   if (screen === 'tutorial') {
     $('slides').scrollLeft = 0;
     showSlide();
@@ -39,25 +39,46 @@ function show(screen) {
 }
 
 // Screens opened from the dashboard have their own address, so the phone's back button works.
+// history.state.depth counts how many screens we are from the dashboard.
 function showCurrent() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  let screen = { '#setup': 'setup', '#ready': 'ready' }[location.hash] || 'dashboard';
+  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score' }[location.hash] || 'dashboard';
   if (screen === 'ready' && !showReady()) screen = 'setup';
+  if (screen === 'score' && !showScore()) screen = 'dashboard';
+  if (screen === 'dashboard') showRecent();
   show(screen);
   scrollTo(0, 0);
-  $({ setup: 'setup-title', ready: 'ready-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+  if (screen === 'score') askOpeners();
 }
+const depth = () => history.state?.depth || 0;
 function go(screen) {
-  history.pushState({ fromApp: true }, '', '#' + screen);
+  history.pushState({ depth: depth() + 1 }, '', '#' + screen);
   showCurrent();
 }
 function goBack() {
-  if (history.state?.fromApp) return history.back();
+  if (depth()) return history.back();
   // Opened straight on this screen, so there is nothing to go back to.
   history.replaceState(null, '', location.hash === '#ready' ? '#setup' : location.pathname);
   showCurrent();
 }
-addEventListener('popstate', () => { if (splashDone) showCurrent(); });
+// Opens a screen so that going back from it leads to the dashboard.
+let nextScreen = null;
+function openFromHome(screen) {
+  if (!depth()) {
+    history.replaceState(null, '', location.pathname);
+    return go(screen);
+  }
+  nextScreen = screen;
+  history.go(-depth());
+}
+addEventListener('popstate', () => {
+  if (!splashDone) return;
+  const screen = nextScreen;
+  nextScreen = null;
+  if (screen) go(screen);
+  else showCurrent();
+});
 for (const button of document.querySelectorAll('[data-back]')) button.addEventListener('click', goBack);
 $('new-match').addEventListener('click', () => go('setup'));
 

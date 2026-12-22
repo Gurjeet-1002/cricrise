@@ -81,7 +81,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
       <h2>Recent matches</h2>
-      <p class="empty">Your matches will show here after you score one.</p>
+      <p id="no-matches" class="empty">Your matches will show here once you start scoring.</p>
+      <div id="recent" class="recent"></div>
       <h2>Everything in CricRise</h2>
       <div id="tiles" class="tiles"></div>
     </main>
@@ -213,10 +214,86 @@
         <section><h2 id="ready-name0"></h2><ol id="ready-list0"></ol></section>
         <section><h2 id="ready-name1"></h2><ol id="ready-list1"></ol></section>
       </div>
-      <p class="empty">Ball-by-ball scoring comes next. Your setup is saved on this phone.</p>
-      <button class="main-button" type="button" data-back>Change setup</button>
+      <p id="test-note" class="empty" hidden>Scoring for Test matches is coming after white ball. Change the match type to start scoring now.</p>
+      <button id="start-scoring" class="main-button" type="button">Start scoring</button>
+      <button class="outline-button" type="button" data-back>Change setup</button>
     </main>
   </div>
+
+  <div id="score" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="score-title" tabindex="-1"></h1>
+    </header>
+    <main>
+      <p id="score-warning" class="error" role="alert" hidden>This browser can't save the match. Keep this page open until you finish.</p>
+      <section class="board" aria-live="polite">
+        <p id="board-team"></p>
+        <strong id="board-score"></strong>
+        <p><span id="board-overs"></span><span id="board-rate"></span></p>
+      </section>
+      <section class="figures">
+        <div id="batting"></div>
+        <div id="bowling"></div>
+      </section>
+      <section id="over-row" class="over-row">
+        <h2 id="over-title"></h2>
+        <ol id="over-balls"></ol>
+      </section>
+      <div id="keys" class="keys">
+        <button type="button" data-runs="0">0</button><button type="button" data-runs="1">1</button><button type="button" data-runs="2">2</button><button type="button" data-runs="3">3</button><button type="button" data-runs="4" class="hit">4</button><button type="button" data-runs="6" class="hit">6</button>
+        <button id="open-wicket" class="wicket-key" type="button">Wicket</button>
+      </div>
+      <button id="choose" class="main-button" type="button" hidden></button>
+      <section id="innings-over" class="ready-card" hidden>
+        <h2 id="innings-title"></h2>
+        <p id="innings-text"></p>
+        <p>Scoring the second innings is the next part we're building.</p>
+      </section>
+      <button id="undo" class="outline-button" type="button"></button>
+    </main>
+  </div>
+
+  <dialog id="pick" class="sheet" aria-labelledby="pick-title">
+    <h2 id="pick-title"></h2>
+    <div id="pick-list" class="pick-list"></div>
+    <button id="pick-close" class="text-button" type="button">Not now</button>
+  </dialog>
+
+  <dialog id="wicket" class="sheet" aria-labelledby="wicket-title">
+    <h2 id="wicket-title">How did they get out?</h2>
+    <form id="wicket-form" novalidate>
+      <div class="choices two"><label><input type="radio" name="how" value="bowled"><span>Bowled</span></label><label><input type="radio" name="how" value="caught"><span>Caught</span></label><label><input type="radio" name="how" value="runout"><span>Run out</span></label><label><input type="radio" name="how" value="lbw"><span>LBW</span></label><label><input type="radio" name="how" value="stumped"><span>Stumped</span></label><label><input type="radio" name="how" value="hitwicket"><span>Hit wicket</span></label></div>
+      <div id="runout-rows" hidden>
+        <p>Who was run out?</p>
+        <div class="choices two">
+          <label><input type="radio" name="out" value="0"><span id="out-striker"></span></label>
+          <label><input type="radio" name="out" value="1"><span id="out-other"></span></label>
+        </div>
+        <p>Runs completed before the run out</p>
+        <div class="choices four">
+          <label><input type="radio" name="ran" value="0" checked><span>0</span></label>
+          <label><input type="radio" name="ran" value="1"><span>1</span></label>
+          <label><input type="radio" name="ran" value="2"><span>2</span></label>
+          <label><input type="radio" name="ran" value="3"><span>3</span></label>
+        </div>
+        <div id="facing-row">
+          <p>Who faces the next ball?</p>
+          <div class="choices two">
+            <label><input type="radio" name="facing" value="new"><span>New batter</span></label>
+            <label><input type="radio" name="facing" value="stayed"><span id="facing-stayed"></span></label>
+          </div>
+        </div>
+      </div>
+      <div id="fielder-row" hidden>
+        <p><label id="fielder-title" for="fielder"></label></p>
+        <select id="fielder"></select>
+      </div>
+      <p id="wicket-error" class="error" role="alert" hidden></p>
+      <button class="main-button wicket-key">Confirm wicket</button>
+      <button id="wicket-close" class="text-button" type="button">Cancel</button>
+    </form>
+  </dialog>
 
   <dialog id="coin-toss" aria-labelledby="coin-title">
     <h2 id="coin-title">Coin toss</h2>
@@ -283,6 +360,8 @@
   <script src="match.js"></script>
   <script src="app.js"></script>
   <script src="sound.js"></script>
+  <script src="score.js"></script>
   <script src="setup.js"></script>
+  <script src="scorer.js"></script>
 </body>
 </html>
