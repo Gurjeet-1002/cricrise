@@ -18,7 +18,7 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 ### Core
 - The six steps in [README.md](README.md): match setup, ball-by-ball scoring, extras and undo, second innings, scorecard, and saved matches
 - Resume a match from the same ball if the app closes or the phone dies
-- Toss coin
+- Toss coin (done)
 - Saved teams, so regular players don't have to be typed again
 - Day and night modes, then custom color themes
 

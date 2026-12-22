@@ -67,4 +67,8 @@ function checkDraft(draft) {
   };
 }
 
-if (typeof module !== 'undefined') module.exports = { newDraft, readDraft, checkDraft };
+// The browser's secure random numbers, so nobody can guess or steer the result.
+const flipCoin = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'heads' : 'tails');
+const coinWinner = (caller, call, side) => (call === side ? caller : 1 - caller);
+
+if (typeof module !== 'undefined') module.exports = { newDraft, readDraft, checkDraft, flipCoin, coinWinner };

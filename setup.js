@@ -113,6 +113,54 @@ form.addEventListener('submit', (event) => {
   first.focus({ preventScroll: true });
 });
 
+// Coin toss. The result goes into the draft when the coin lands.
+let spin = null;
+const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
+
+$('open-coin').addEventListener('click', () => {
+  for (const t of [0, 1]) $('coin-name' + t).textContent = teamName(draft, t);
+  $('coin').style.transform = '';
+  $('coin-options').hidden = $('coin-cancel').hidden = $('flip').hidden = false;
+  $('coin-result').textContent = '';
+  $('flip').textContent = 'Flip';
+  $('coin-toss').showModal();
+});
+
+$('flip').addEventListener('click', () => {
+  if ($('coin-options').hidden) return $('coin-toss').close();
+  const caller = Number(picked('coinCaller'));
+  const call = picked('coinCall');
+  const side = flipCoin();
+  const end = `rotateX(${side === 'heads' ? 1800 : 1980}deg)`;
+  $('coin-options').hidden = $('coin-cancel').hidden = $('flip').hidden = true;
+  $('coin-result').textContent = `${teamName(draft, caller)} called ${call}…`;
+
+  spin = $('coin').animate([
+    { transform: 'translateY(0) rotateX(0)', easing: 'cubic-bezier(.2, .6, .4, 1)' },
+    { transform: 'translateY(-110px) rotateX(1000deg)', easing: 'cubic-bezier(.6, 0, .8, .4)' },
+    { transform: `translateY(0) ${end}` },
+  ], reducedMotion.matches ? 1 : 1900);
+  spin.onfinish = () => {
+    spin = null;
+    $('coin').style.transform = end;
+    draft.tossWinner = coinWinner(caller, call, side);
+    draft.decision = null;
+    clearError('toss');
+    changed();
+    fill();
+    $('coin-result').textContent = `It's ${side}. ${teamName(draft, draft.tossWinner)} won the toss.`;
+    $('flip').textContent = 'Choose bat or bowl';
+    $('flip').hidden = false;
+    $('flip').focus();
+  };
+});
+$('coin-cancel').addEventListener('click', () => $('coin-toss').close());
+$('coin-toss').addEventListener('close', () => {
+  if (spin) spin.cancel(); // Closed before landing, so there is no result.
+  else if ($('coin-options').hidden) $('decision').scrollIntoView({ block: 'center' });
+  spin = null;
+});
+
 // Summary before scoring starts. Returns false when the setup isn't complete.
 function showReady() {
   const { match } = checkDraft(draft);

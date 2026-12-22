@@ -40,6 +40,7 @@ function show(screen) {
 
 // Screens opened from the dashboard have their own address, so the phone's back button works.
 function showCurrent() {
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
   let screen = { '#setup': 'setup', '#ready': 'ready' }[location.hash] || 'dashboard';
   if (screen === 'ready' && !showReady()) screen = 'setup';
   show(screen);

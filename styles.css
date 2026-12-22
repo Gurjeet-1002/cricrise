@@ -180,6 +180,37 @@ input::placeholder { color: var(--text); opacity: .6; }
 .players .error { margin: 0 14px 12px; }
 .error { outline: 0; margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--wicket); color: var(--on-wicket); font-weight: 600; overflow-wrap: anywhere; }
 
+.outline-button {
+  width: 100%; min-height: 52px; margin-bottom: 8px; border: 2px solid var(--text); border-radius: 12px;
+  background: none; font-size: 17px; font-weight: 700;
+}
+
+/* Coin toss */
+.coin-stage { height: 230px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; perspective: 700px; }
+.coin { position: relative; width: 112px; height: 112px; transform-style: preserve-3d; }
+.coin > * { position: absolute; inset: 0; border-radius: 50%; }
+.coin i { background: #a8761a; }
+.coin i:nth-child(1) { transform: translateZ(-4.5px); }
+.coin i:nth-child(2) { transform: translateZ(-3px); }
+.coin i:nth-child(3) { transform: translateZ(-1.5px); }
+.coin i:nth-child(5) { transform: translateZ(1.5px); }
+.coin i:nth-child(6) { transform: translateZ(3px); }
+.coin i:nth-child(7) { transform: translateZ(4.5px); }
+.coin b {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: linear-gradient(135deg, #ffe08a, #f0b429); border: 5px solid #d39a22; color: #4a3000;
+  font-size: 18px; backface-visibility: hidden;
+}
+.coin .heads { transform: translateZ(6px); }
+.coin .tails { transform: rotateX(180deg) translateZ(6px); }
+.coin svg { width: 44px; height: 36px; stroke-width: 3; }
+#coin-toss { text-align: center; max-height: calc(100% - 24px); }
+#coin-options p { margin: 12px 0 6px; font-weight: 600; }
+#coin-result { min-height: 28px; margin: 14px 0; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+#coin-cancel { margin-top: 8px; }
+#coin-result:empty { min-height: 0; margin: 20px 0; }
+#coin-toss:has(#coin-options:not([hidden])) .coin-stage { height: 142px; }
+
 .ready-card { padding: 24px 20px; border-radius: 20px; background: var(--accent); color: var(--on-accent); overflow-wrap: anywhere; }
 .ready-card h2 { margin: 4px 0 12px; font-size: 30px; line-height: 1.15; }
 .line-ups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }

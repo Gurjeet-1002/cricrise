@@ -5,6 +5,7 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Coin toss: one team calls, a 3D coin spins, and the winner is filled in for you. You can still enter a real toss by hand.
 - Match setup: team names, 2 to 11 players a side with optional names, 1 to 50 overs, and the toss. It saves as you type and explains anything that needs fixing.
 - A "Match ready" screen that shows who bats first and both line-ups.
 - Automatic tests for the match setup rules.

@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { newDraft, readDraft, checkDraft } = require('../match.js');
+const { newDraft, readDraft, checkDraft, flipCoin, coinWinner } = require('../match.js');
 
 const ready = (changes = {}) => ({ ...newDraft(), tossWinner: 0, decision: 'bat', ...changes });
 
@@ -60,4 +60,17 @@ test('a saved draft comes back, and a damaged one is safe', () => {
   for (const bad of [null, '', '{', 'null', '5', '{"teams":7,"size":99,"overs":3,"tossWinner":"x"}']) {
     assert.deepEqual(readDraft(bad), newDraft());
   }
+});
+
+test('a correct call wins the toss, and a wrong call loses it', () => {
+  assert.equal(coinWinner(0, 'heads', 'heads'), 0);
+  assert.equal(coinWinner(0, 'heads', 'tails'), 1);
+  assert.equal(coinWinner(1, 'tails', 'tails'), 1);
+  assert.equal(coinWinner(1, 'tails', 'heads'), 0);
+});
+
+test('the coin is fair', () => {
+  let heads = 0;
+  for (let i = 0; i < 100000; i++) if (flipCoin() === 'heads') heads++;
+  assert.ok(heads > 49000 && heads < 51000, `${heads} heads in 100,000 flips`);
 });
