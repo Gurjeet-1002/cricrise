@@ -5,11 +5,15 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- A roadmap of all planned features in `ROADMAP.md`.
 - This change log.
 - Project started, with a README that lists the six build steps.
 - Day and night colors in `theme.css`: a light green theme for daytime and a dark theme for evening matches.
 
 ### Decided
+- Leave out live streaming, video highlights, and commentary.
+- Add voice calls in Punjabi, Hindi, and English instead of commentary.
+- Let other phones watch the live score by link or code, to help prevent cheating.
 - Build a free web app that works in a phone's browser, one step at a time.
 - Follow the phone's day or night setting at first, with a button to switch.
-- Save matches on the phone to begin with. Live online scores may come later.
+- Save matches on the phone to begin with. Live online scores come in phase 2.
