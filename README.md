@@ -6,9 +6,11 @@ A free, fast mobile app for scoring gully and local cricket. It is being built f
 
 See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
+**Open the app:** https://gurjeet-1002.github.io/cricrise/
+
 ## Status
 
-The first six steps are done. You can set up a white-ball or Test match and score all of it, from the first ball to the result, share the full scorecard, see wagon wheels and batter v bowler figures, and open or delete saved matches. The app isn't online yet.
+The first six steps are done. You can set up a white-ball or Test match and score all of it, from the first ball to the result, share the full scorecard, see wagon wheels and batter v bowler figures, and open or delete saved matches. Every push to `main` updates the live app.
 
 ## Plan
 

@@ -5,6 +5,7 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- CricRise is online at https://gurjeet-1002.github.io/cricrise/, hosted free on GitHub Pages.
 - Saved teams: add, edit, and delete teams on the Teams screen, or save one while setting up a match. Choose a saved team to fill in its name and players.
 - Voice calls in Punjabi, Hindi, and English for every ball, the score after each over, and the result. The app asks at the start of a match, and the speaker button on the scoring screen changes the language or turns them off.
 - Wagon wheel for each batter and the whole team. The app asks about it when a match starts. After each scoring shot, you tap one of eight regions, such as cover or midwicket, and the app adds up the runs in each. It works for left-handed batters too.
