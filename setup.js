@@ -284,8 +284,6 @@ function showReady() {
       return item;
     }));
   });
-  $('start-scoring').hidden = match.type === 'test';
-  $('test-note').hidden = match.type !== 'test';
   return true;
 }
 

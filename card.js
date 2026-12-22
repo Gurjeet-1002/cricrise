@@ -37,7 +37,7 @@ function showCard() {
   $('card-innings').replaceChildren(...scoreCard(match).map((n) => {
     const section = element('section', '', 'innings');
     const title = element('h2');
-    title.append(element('span', n.team), element('b', n.score));
+    title.append(element('span', [n.team, n.which].filter(Boolean).join(', ')), element('b', n.score));
     section.append(title, element('p', `${n.overs} overs, run rate ${n.rate}`));
     if (n.batters.length) {
       section.append(table('Batting', [['R', 'Runs'], ['B', 'Balls'], ['4s', 'Fours'], ['6s', 'Sixes'], ['SR', 'Strike rate']],

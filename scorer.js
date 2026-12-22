@@ -45,17 +45,26 @@ const player = (team, p) => match.teams[team].players[p].label;
 
 function showScore() {
   if (!match) return false;
-  const { innings, current: s, target, chasing, result } = scoreMatch(match);
+  const score = scoreMatch(match);
+  const { innings, current: s, target, chasing, result } = score;
+  const test = isTest(match);
   const team = match.teams[s.batting].name;
   $('score-title').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
-  $('board-team').textContent = chasing && !result ? `${team} chasing ${target}` : team;
+  $('board-team').textContent = chasing && !result ? `${team} chasing ${target}`
+    : test ? `${team}, ${inningsName(innings, innings.length - 1)}` : team;
   $('board-score').textContent = `${s.runs}/${s.wickets}`;
-  $('board-overs').textContent = `${oversText(s.balls)} of ${match.overs} ${match.overs === 1 ? 'over' : 'overs'}`;
+  $('board-overs').textContent = test ? `${oversText(s.balls)} overs` : `${oversText(s.balls)} of ${count(match.overs, 'over')}`;
   $('board-rate').textContent = `Run rate ${runRate(s.runs, s.balls)}`;
   const left = match.overs * 6 - s.balls;
   $('board-score').classList.toggle('long', $('board-score').textContent.length > 4);
   if (chasing && !result) $('board-rate').textContent = `Need ${target - s.runs} off ${left}`;
   $('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
+  if (test && !result && innings.length > 1) {
+    const { lead } = score;
+    if (chasing) $('board-extras').textContent = `${count(match.teams[s.batting].players.length - 1 - s.wickets, 'wicket')} left`;
+    $('board-rate').textContent = chasing ? `Need ${target - s.runs} to win`
+      : lead ? `${lead > 0 ? 'Lead' : 'Trail'} by ${Math.abs(lead)}` : 'Scores level';
+  }
   $('free-hit').hidden = !s.freeHit || Boolean(s.done);
 
   const rows = [s.striker, s.nonStriker].filter((p) => p !== null).sort((a, b) =>
@@ -84,13 +93,22 @@ function showScore() {
   $('choose').hidden = !s.need;
   $('choose').textContent = question(s).button;
   $('innings-over').hidden = !s.done;
-  $('start-second').hidden = chasing || !s.done;
+  $('start-second').hidden = chasing || !s.done || Boolean(result);
+  $('start-second').textContent = `Start ${['', 'second', 'third', 'fourth'][innings.length]} innings`;
+  $('follow-on').hidden = !score.canFollowOn;
+  $('follow-on').textContent = `${team} follow on`;
+  $('open-end').hidden = !test || Boolean(result) || !s.bowlers.length;
   $('full-card').hidden = !result;
   $('open-card').hidden = !innings[0].bowlers.length;
   if (result) {
     $('innings-title').textContent = resultText(match, result);
     $('innings-text').textContent = innings.map((n) =>
-      `${match.teams[n.batting].name} ${n.runs}/${n.wickets} (${oversText(n.balls)} overs)`).join('\n');
+      `${match.teams[n.batting].name} ${scoreText(n)} (${oversText(n.balls)} overs)`).join('\n');
+  } else if (s.done && target === null) {
+    $('innings-title').textContent = statusText(match);
+    $('innings-text').textContent = score.canFollowOn
+      ? `${match.teams[s.bowling].name} can bat again, or make ${team} follow on. The lead needed is usually 200 in a five-day match, 150 in three or four days, 100 in two days, and 75 in one day.`
+      : `${match.teams[s.bowling].name} bat next.`;
   } else if (s.done) {
     $('innings-title').textContent = `${match.teams[s.bowling].name} need ${target} to win`;
     $('innings-text').textContent = `${team} ${s.done === 'all out' ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
@@ -135,7 +153,9 @@ const EXTRAS = {
 };
 
 function undoName(event) {
-  if (event.type === 'innings') return 'start of second innings';
+  if (event.type === 'innings') return event.followOn ? 'follow-on' : isTest(match) ? 'start of innings' : 'start of second innings';
+  if (event.type === 'declare') return 'declaration';
+  if (event.type === 'draw') return 'draw';
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
   if (event.extras) return EXTRAS[event.extras.type].undo;
@@ -172,6 +192,24 @@ function askNext() {
 }
 $('choose').addEventListener('click', askNext);
 $('start-second').addEventListener('click', () => addEvent({ type: 'innings' }));
+$('follow-on').addEventListener('click', () => addEvent({ type: 'innings', followOn: true }));
+
+// Test matches can stop early: the batting team declares, or time runs out.
+$('open-end').addEventListener('click', () => {
+  const { current: s, chasing } = scoreMatch(match);
+  $('declare').hidden = Boolean(s.done) || chasing;
+  $('declare').textContent = `${match.teams[s.batting].name} declare at ${scoreText(s)}`;
+  $('end').showModal();
+});
+$('declare').addEventListener('click', () => {
+  $('end').close();
+  addEvent({ type: 'declare' });
+});
+$('draw').addEventListener('click', () => {
+  $('end').close();
+  addEvent({ type: 'draw' });
+});
+$('end-close').addEventListener('click', () => $('end').close());
 $('pick-close').addEventListener('click', () => $('pick').close());
 
 $('keys').addEventListener('click', ({ target }) => {
@@ -306,13 +344,14 @@ function matchButton(m, open) {
   const button = document.createElement('button');
   button.type = 'button';
   const lines = m.teams.map((team, t) => {
-    const n = innings.find((x) => x.batting === t);
-    const line = row(team.name, n ? `${n.runs}/${n.wickets}` : 'Yet to bat');
-    if (!n) line.className = 'waiting';
+    const scores = innings.filter((x) => x.batting === t).map(scoreText).join(' & ');
+    const line = row(team.name, scores || 'Yet to bat');
+    if (!scores) line.className = 'waiting';
     return line;
   });
   const note = document.createElement('small');
   note.textContent = result ? resultText(m, result)
+    : isTest(m) ? `${statusText(m)}. Tap to continue.`
     : s.done ? 'Second innings next. Tap to continue.'
     : chasing ? `${needText(m, s)}. Tap to continue.`
     : `${oversText(s.balls)} of ${count(m.overs, 'over')}. Tap to continue.`;

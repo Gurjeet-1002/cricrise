@@ -1,5 +1,5 @@
 // Scoring rules with no screen code. A match keeps a list of events (batter in, bowler on,
-// ball bowled, second innings started), and the score is always worked out from that list. Undo removes the last event.
+// ball bowled, new innings, declaration, draw), and the score is always worked out from that list. Undo removes the last event.
 // Players are stored by their place in the team, so shared names never get mixed up.
 
 const WICKETS = {
@@ -11,25 +11,58 @@ const WICKETS = {
   hitwicket: { name: 'Hit wicket', bowler: true },
 };
 
-// The whole match: its innings, the target, and the result once it's over.
+const isTest = (match) => match.type === 'test';
+const FOLLOW_ON = 75; // The smallest lead that allows a follow-on, in a one-day match.
+
+// The whole match: every innings, the target, and the result once it's over.
+// lead is how far the batting team is ahead (or behind, when negative) over all innings.
 function scoreMatch(match) {
-  const split = match.events.findIndex((event) => event.type === 'innings');
-  const first = scoreInnings(match, split < 0 ? match.events : match.events.slice(0, split));
-  const target = first.runs + 1;
-  if (split < 0) return { innings: [first], current: first, target, chasing: false, result: null };
-  const second = scoreInnings(match, match.events.slice(split + 1), first.bowling, target);
-  return { innings: [first, second], current: second, target, chasing: true, result: decide(match, first, second) };
+  const limit = isTest(match) ? 4 : 2;
+  const parts = [{ events: [] }];
+  for (const event of match.events) {
+    if (event.type === 'innings') parts.push({ followOn: event.followOn, events: [] });
+    else parts.at(-1).events.push(event);
+  }
+  const innings = [];
+  const totals = [0, 0];
+  for (const { followOn, events } of parts) {
+    const last = innings.at(-1);
+    const batting = !last ? match.battingFirst : followOn ? last.batting : last.bowling;
+    const final = innings.length === limit - 1;
+    const s = scoreInnings(match, events, batting, final ? totals[1 - batting] - totals[batting] + 1 : null);
+    totals[batting] += s.runs;
+    innings.push(s);
+  }
+  const current = innings.at(-1);
+  const lead = totals[current.batting] - totals[current.bowling];
+  const chasing = innings.length === limit;
+  const finalNext = innings.length === limit - 1;
+  const result = decide(match, { innings, current, lead, chasing });
+  return {
+    innings, current, lead, chasing, result,
+    target: chasing ? current.target : finalNext ? lead + 1 : null,
+    canFollowOn: isTest(match) && innings.length === 2 && Boolean(current.done) && !result && -lead >= FOLLOW_ON,
+  };
 }
 
-function decide(match, first, second) {
-  if (!second.done) return null;
-  if (second.runs > first.runs) {
-    const margin = match.teams[second.batting].players.length - 1 - second.wickets;
-    return { winner: second.batting, by: 'wicket', margin, ballsLeft: match.overs * 6 - second.balls };
+function decide(match, { innings, current: s, lead, chasing }) {
+  if (match.events.some((event) => event.type === 'draw')) return { winner: null, by: 'draw', margin: 0, ballsLeft: 0 };
+  if (!s.done) return null;
+  if (!chasing) {
+    // Out twice and still behind, so the other team doesn't need to bat again.
+    return isTest(match) && innings.length === 3 && lead < 0 ? { winner: s.bowling, by: 'innings', margin: -lead, ballsLeft: 0 } : null;
   }
-  if (second.runs === first.runs) return { winner: null, by: 'tie', margin: 0, ballsLeft: 0 };
-  return { winner: first.batting, by: 'run', margin: first.runs - second.runs, ballsLeft: 0 };
+  if (lead > 0) {
+    const margin = match.teams[s.batting].players.length - 1 - s.wickets;
+    return { winner: s.batting, by: 'wicket', margin, ballsLeft: match.overs ? match.overs * 6 - s.balls : 0 };
+  }
+  if (lead === 0) return { winner: null, by: 'tie', margin: 0, ballsLeft: 0 };
+  return { winner: s.bowling, by: 'run', margin: -lead, ballsLeft: 0 };
 }
+
+// "1st innings" or "2nd innings" for the team batting in innings i.
+const inningsName = (innings, i) =>
+  (innings.slice(0, i).some((s) => s.batting === innings[i].batting) ? '2nd innings' : '1st innings');
 
 function scoreInnings(match, events = match.events, batting = match.battingFirst, target = null) {
   const s = {
@@ -41,12 +74,14 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
     over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
-    done: null, // 'chased', 'all out', or 'overs'
+    done: null, // 'chased', 'all out', 'overs', 'declared', or 'drawn'
     need: null, // What must be chosen before the next ball: 'batter' or 'bowler'
   };
   for (const event of events) {
     if (event.type === 'batter') batterIn(s, event.player);
     else if (event.type === 'bowler') bowlerOn(s, event.player);
+    else if (event.type === 'declare') s.done = 'declared';
+    else if (event.type === 'draw') s.done ??= 'drawn';
     else ballBowled(s, event, match);
   }
   if (!s.done) {
@@ -138,7 +173,7 @@ function ballBowled(s, ball, match) {
 
   if (s.target !== null && s.runs >= s.target) s.done = 'chased';
   else if (s.wickets === match.teams[s.batting].players.length - 1) s.done = 'all out';
-  else if (s.balls === match.overs * 6) s.done = 'overs';
+  else if (match.overs && s.balls === match.overs * 6) s.done = 'overs';
 }
 
 // The match's rule for a wide or a no-ball. Other balls have none.
@@ -159,7 +194,7 @@ function possibleWickets(s, type) {
 // Would a wicket on this ball end the innings?
 const lastWicket = (s, match, type) =>
   s.wickets + 1 === match.teams[s.batting].players.length - 1
-  || (isLegal(match, type) && s.balls + 1 === match.overs * 6);
+  || (Boolean(match.overs) && isLegal(match, type) && s.balls + 1 === match.overs * 6);
 
 const waitingBatters = (s, match) =>
   match.teams[s.batting].players.map((_, p) => p).filter((p) => !s.batters.some((b) => b.player === p));
@@ -170,27 +205,38 @@ const freeBowlers = (s, match) =>
 
 const oversText = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// "250/6", or "250/6 dec" after a declaration.
+const scoreText = (s) => `${s.runs}/${s.wickets}${s.done === 'declared' ? ' dec' : ''}`;
+
 function resultText(match, { winner, by, margin, ballsLeft }) {
   if (by === 'tie') return 'Match tied';
+  if (by === 'draw') return 'Match drawn';
+  if (by === 'innings') return `${match.teams[winner].name} won by an innings and ${count(margin, 'run')}`;
   const left = ballsLeft ? `, with ${count(ballsLeft, 'ball')} left` : '';
   return `${match.teams[winner].name} won by ${count(margin, by)}${left}`;
 }
 function needText(match, s) {
-  return `${match.teams[s.batting].name} need ${count(s.target - s.runs, 'run')} from ${count(match.overs * 6 - s.balls, 'ball')}`;
+  const need = `${match.teams[s.batting].name} need ${count(s.target - s.runs, 'run')}`;
+  return match.overs ? `${need} from ${count(match.overs * 6 - s.balls, 'ball')}` : `${need} to win`;
+}
+function leadText(match, { current, lead }) {
+  if (!lead) return 'Scores are level';
+  return `${match.teams[current.batting].name} ${lead > 0 ? 'lead' : 'trail'} by ${count(Math.abs(lead), 'run')}`;
 }
 
 const runRate = (runs, balls) => (balls ? (runs * 6 / balls).toFixed(2) : '0.00');
 
 // Everything the scorecard shows for each innings, in words and numbers.
 function scoreCard(match) {
-  return scoreMatch(match).innings.map((s) => {
+  return scoreMatch(match).innings.map((s, i, all) => {
     const batter = (p) => match.teams[s.batting].players[p].label;
     const bowler = (p) => match.teams[s.bowling].players[p].label;
     const { wide, noball, bye, legbye } = s.extras;
     const parts = [[wide, 'wd'], [noball, 'nb'], [bye, 'b'], [legbye, 'lb']].filter(([n]) => n);
     return {
       team: match.teams[s.batting].name,
-      score: `${s.runs}/${s.wickets}`,
+      which: isTest(match) ? inningsName(all, i) : '',
+      score: scoreText(s),
       overs: oversText(s.balls),
       rate: runRate(s.runs, s.balls),
       batters: s.batters.map((b) => ({
@@ -226,16 +272,20 @@ function outText({ how, fielder, bowler }, name) {
 
 // One line on where the match stands.
 function statusText(match) {
-  const { current: s, target, chasing, result } = scoreMatch(match);
+  const score = scoreMatch(match);
+  const { innings, current: s, target, chasing, result } = score;
+  const team = match.teams[s.batting].name;
   if (result) return resultText(match, result);
   if (chasing) return needText(match, s);
-  return s.done ? `${match.teams[s.bowling].name} need ${target} to win` : `${match.teams[s.batting].name} are batting`;
+  if (s.done && target !== null) return `${match.teams[s.bowling].name} need ${target} to win`;
+  if (innings.length > 1) return leadText(match, score);
+  return s.done ? `${team} made ${scoreText(s)}` : `${team} are batting`;
 }
 
 // The scorecard as a message. WhatsApp shows text between stars in bold.
 function shareText(match) {
   const innings = scoreCard(match).map((n) => [
-    `*${n.team} ${n.score}* (${n.overs} overs)`,
+    `*${[n.team, n.which, n.score].filter(Boolean).join(' ')}* (${n.overs} overs)`,
     ...n.batters.map((b) => `${b.name} ${b.runs} (${b.balls}) ${b.how}`),
     `Extras ${n.extras}`,
     ...(n.bowlers.length ? ['_Bowling_', ...n.bowlers.map((b) => `${b.name} ${b.wickets}/${b.runs} (${b.overs})`)] : []),
@@ -244,5 +294,5 @@ function shareText(match) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

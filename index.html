@@ -221,7 +221,6 @@
         <section><h2 id="ready-name0"></h2><ol id="ready-list0"></ol></section>
         <section><h2 id="ready-name1"></h2><ol id="ready-list1"></ol></section>
       </div>
-      <p id="test-note" class="empty" hidden>Scoring for Test matches is coming after white ball. Change the match type to start scoring now.</p>
       <button id="start-scoring" class="main-button" type="button">Start scoring</button>
       <button class="outline-button" type="button" data-back>Change setup</button>
     </main>
@@ -262,9 +261,11 @@
         <h2 id="innings-title"></h2>
         <p id="innings-text"></p>
       </section>
-      <button id="start-second" class="main-button" type="button">Start second innings</button>
+      <button id="start-second" class="main-button" type="button"></button>
+      <button id="follow-on" class="outline-button" type="button"></button>
       <button id="full-card" class="main-button" type="button">See full scorecard</button>
       <button id="undo" class="outline-button" type="button"></button>
+      <button id="open-end" class="text-button" type="button">Declare or end match</button>
     </main>
   </div>
 
@@ -302,6 +303,14 @@
     <h2 id="pick-title"></h2>
     <div id="pick-list" class="pick-list"></div>
     <button id="pick-close" class="text-button" type="button">Not now</button>
+  </dialog>
+
+  <dialog id="end" class="sheet" aria-labelledby="end-title">
+    <h2 id="end-title">Declare or end match</h2>
+    <p>Undo can bring you back if you choose the wrong one.</p>
+    <button id="declare" class="main-button" type="button"></button>
+    <button id="draw" class="outline-button" type="button">End the match as a draw</button>
+    <button id="end-close" class="text-button" type="button">Cancel</button>
   </dialog>
 
   <dialog id="extra" class="sheet" aria-labelledby="extra-title">

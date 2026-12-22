@@ -282,6 +282,7 @@ input::placeholder { color: var(--text); opacity: .6; }
 #extra-runs p { margin: 14px 0 6px; font-weight: 600; }
 #extra .outline-button { margin: 18px 0 0; border-color: var(--wicket); }
 #wicket-note { margin: 0 0 12px; }
+#end .main-button, #end .outline-button { margin: 0 0 10px; }
 .keys .wicket-key, .main-button.wicket-key { background: var(--wicket); border-color: var(--wicket); color: var(--on-wicket); }
 #score .outline-button { margin: 0; border-width: 1px; border-color: var(--field-border); }
 
