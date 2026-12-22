@@ -51,6 +51,8 @@ function showScore() {
   $('board-score').textContent = `${s.runs}/${s.wickets}`;
   $('board-overs').textContent = `${oversText(s.balls)} of ${match.overs} ${match.overs === 1 ? 'over' : 'overs'}`;
   $('board-rate').textContent = `Run rate ${runRate(s.runs, s.balls)}`;
+  $('board-extras').textContent = `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
+  $('free-hit').hidden = !s.freeHit || Boolean(s.done);
 
   const rows = [s.striker, s.nonStriker].filter((p) => p !== null).sort((a, b) =>
     s.batters.findIndex((x) => x.player === a) - s.batters.findIndex((x) => x.player === b));
@@ -62,15 +64,17 @@ function showScore() {
   $('bowling').replaceChildren(...(bowler
     ? [row(player(s.bowling, bowler.player), `${bowler.wickets}/${bowler.runs} (${oversText(bowler.balls)})`)] : []));
 
-  $('over-title').textContent = s.balls && s.balls % 6 === 0 ? 'Last over' : 'This over';
+  $('over-title').textContent = s.overDone ? 'Last over' : 'This over';
   $('over-balls').replaceChildren(...s.over.map((ball) => {
     const chip = document.createElement('li');
-    chip.textContent = ball.wicket ? (ball.runs ? `${ball.runs}W` : 'W') : ball.runs;
+    chip.textContent = ballText(ball);
     if (ball.wicket) chip.className = 'out';
     else if (ball.runs >= 4) chip.className = 'hit';
     return chip;
   }));
-  $('over-row').hidden = !s.over.length;
+  $('over-row').hidden = !s.bowlers.length;
+  // One line, so a long over never moves the buttons. Slide to the latest ball.
+  requestAnimationFrame(() => { $('over-balls').scrollLeft = $('over-balls').scrollWidth; });
 
   $('keys').hidden = Boolean(s.need || s.done);
   $('choose').hidden = !s.need;
@@ -102,9 +106,27 @@ function row(name, figures, facing = false) {
   return line;
 }
 
+// How a ball looks in the over: 4, W, 1W, Wd, Wd+1, Nb+4, 2b, 1lb.
+function ballText({ runs, extras, wicket }) {
+  const ran = extras?.ran || 0;
+  const out = wicket ? 'W' : '';
+  if (!extras) return out ? `${runs || ''}W` : String(runs);
+  if (extras.type === 'bye' || extras.type === 'legbye') return `${ran}${extras.type === 'bye' ? 'b' : 'lb'}${out}`;
+  const more = runs ? `+${runs}` : ran ? `+${ran}${extras.type === 'noball' ? 'b' : ''}` : '';
+  return `${extras.type === 'wide' ? 'Wd' : 'Nb'}${more}${out && ` ${out}`}`;
+}
+
+const EXTRAS = {
+  wide: { name: 'Wide', undo: 'wide' },
+  noball: { name: 'No-ball', undo: 'no-ball' },
+  bye: { name: 'Bye', undo: 'bye' },
+  legbye: { name: 'Leg bye', undo: 'leg bye' },
+};
+
 function undoName(event) {
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
+  if (event.extras) return EXTRAS[event.extras.type].undo;
   return event.runs === 0 ? 'dot ball' : event.runs === 1 ? '1 run' : `${event.runs} runs`;
 }
 
@@ -142,6 +164,50 @@ $('pick-close').addEventListener('click', () => $('pick').close());
 $('keys').addEventListener('click', ({ target }) => {
   const runs = target.closest('[data-runs]');
   if (runs) addEvent(makeBall(scoreInnings(match), Number(runs.dataset.runs)));
+  const extra = target.closest('[data-extra]');
+  if (extra) openExtra(extra.dataset.extra);
+});
+
+// Extras: one more tap says how many runs came from the ball.
+let extraType = null; // The extra being entered, also used by the wicket form.
+function openExtra(type) {
+  extraType = type;
+  const added = rule(match, type);
+  $('extra-title').textContent = EXTRAS[type].name;
+  $('extra-text').textContent = added
+    ? `${runs(added.runs)} added${added.again ? ', and the ball is bowled again' : '. The ball is not bowled again'}.` : '';
+  const groups = {
+    wide: [['Runs they ran as well', 'ran', [0, 1, 2, 3, 4]]],
+    noball: [['Runs off the bat', 'runs', [0, 1, 2, 3, 4, 6]], ['Or byes', 'ran', [1, 2, 3, 4]]],
+    bye: [['How many byes?', 'ran', [1, 2, 3, 4]]],
+    legbye: [['How many leg byes?', 'ran', [1, 2, 3, 4]]],
+  }[type];
+  $('extra-runs').replaceChildren(...groups.flatMap(([title, kind, options]) => {
+    const heading = document.createElement('p');
+    heading.textContent = title;
+    const buttons = document.createElement('div');
+    buttons.className = 'extra-keys';
+    buttons.style.setProperty('--columns', options.length === 6 ? 3 : options.length);
+    buttons.append(...options.map((n) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = n;
+      button.setAttribute('aria-label', `${title}: ${n}`);
+      button.addEventListener('click', () => {
+        $('extra').close();
+        addEvent(makeBall(scoreInnings(match), kind === 'runs' ? n : 0, null, { type, ran: kind === 'ran' ? n : 0 }));
+      });
+      return button;
+    }));
+    return [heading, buttons];
+  }));
+  $('extra').showModal();
+  $('extra').scrollTop = 0;
+}
+$('extra-close').addEventListener('click', () => $('extra').close());
+$('extra-wicket').addEventListener('click', () => {
+  $('extra').close();
+  openWicket(extraType);
 });
 
 $('undo').addEventListener('click', () => {
@@ -154,9 +220,21 @@ $('undo').addEventListener('click', () => {
 const wicketForm = $('wicket-form');
 const answer = (name) => wicketForm.elements[name].value;
 
-$('open-wicket').addEventListener('click', () => {
+$('open-wicket').addEventListener('click', () => openWicket(null));
+
+function openWicket(type) {
+  extraType = type;
   const s = scoreInnings(match);
   wicketForm.reset();
+  const possible = possibleWickets(s, type);
+  for (const radio of wicketForm.elements.how) {
+    radio.parentElement.hidden = !possible.includes(radio.value);
+    radio.checked = possible.length === 1 && radio.value === possible[0];
+  }
+  $('wicket-title').textContent = type ? `Wicket on a ${EXTRAS[type].undo}` : 'How did they get out?';
+  $('wicket-note').hidden = possible.length > 1;
+  $('wicket-note').textContent = `Only a run out is possible on a ${type ? EXTRAS[type].undo : 'free hit'}.`;
+  $('ran-title').textContent = type === 'noball' ? 'Runs off the bat before the run out' : 'Runs completed before the run out';
   wicketForm.elements.out[0].value = s.striker;
   wicketForm.elements.out[1].value = s.nonStriker;
   $('out-striker').textContent = player(s.batting, s.striker);
@@ -165,7 +243,7 @@ $('open-wicket').addEventListener('click', () => {
   showWicketForm();
   $('wicket').showModal();
   $('wicket').scrollTop = 0;
-});
+}
 
 function showWicketForm() {
   const how = WICKETS[answer('how')];
@@ -175,7 +253,7 @@ function showWicketForm() {
   if (how?.fielder) $('fielder-title').textContent = how.fielder;
   $('runout-rows').hidden = !runout;
   const out = answer('out');
-  $('facing-row').hidden = !out || lastWicket(s, match);
+  $('facing-row').hidden = !out || lastWicket(s, match, extraType);
   if (out) $('facing-stayed').textContent = player(s.batting, Number(out) === s.striker ? s.nonStriker : s.striker);
   $('wicket-error').hidden = true;
 }
@@ -188,7 +266,7 @@ wicketForm.addEventListener('submit', (event) => {
   const runout = how === 'runout';
   const problem = !how ? 'Choose how the batter got out.'
     : runout && !answer('out') ? 'Choose who was run out.'
-    : runout && !lastWicket(s, match) && !answer('facing') ? 'Choose who faces the next ball.' : '';
+    : runout && !lastWicket(s, match, extraType) && !answer('facing') ? 'Choose who faces the next ball.' : '';
   if (problem) {
     $('wicket-error').textContent = problem;
     $('wicket-error').hidden = false;
@@ -197,12 +275,14 @@ wicketForm.addEventListener('submit', (event) => {
   }
   const fielder = WICKETS[how].fielder && $('fielder').value !== '' ? Number($('fielder').value) : null;
   $('wicket').close();
-  addEvent(makeBall(s, runout ? Number(answer('ran')) : 0, {
+  const ran = runout ? Number(answer('ran')) : 0;
+  const offBat = !extraType || extraType === 'noball';
+  addEvent(makeBall(s, offBat ? ran : 0, {
     how,
     out: runout ? Number(answer('out')) : s.striker,
     fielder,
-    facing: runout && !lastWicket(s, match) ? answer('facing') : null,
-  }));
+    facing: runout && !lastWicket(s, match, extraType) ? answer('facing') : null,
+  }, extraType ? { type: extraType, ran: offBat ? 0 : ran } : null));
 });
 $('wicket-close').addEventListener('click', () => $('wicket').close());
 

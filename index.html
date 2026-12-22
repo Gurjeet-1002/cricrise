@@ -173,6 +173,13 @@
                 <label><input type="radio" name="noBallAgain" value="yes"><span>Yes</span></label>
                 <label><input type="radio" name="noBallAgain" value="no"><span>No</span></label>
               </div>
+              <div id="free-hit-rule">
+                <p id="freeHit-title">Free hit after a no-ball?</p>
+                <div class="choices two" role="radiogroup" aria-labelledby="freeHit-title">
+                  <label><input type="radio" name="freeHit" value="yes"><span>Yes</span></label>
+                  <label><input type="radio" name="freeHit" value="no"><span>No</span></label>
+                </div>
+              </div>
             </div>
           </details>
         </fieldset>
@@ -229,8 +236,9 @@
       <p id="score-warning" class="error" role="alert" hidden>This browser can't save the match. Keep this page open until you finish.</p>
       <section class="board" aria-live="polite">
         <p id="board-team"></p>
+        <b id="free-hit" class="free-hit" hidden>Free hit</b>
         <strong id="board-score"></strong>
-        <p><span id="board-overs"></span><span id="board-rate"></span></p>
+        <div><span id="board-overs"></span><span id="board-rate"></span><span id="board-extras"></span></div>
       </section>
       <section class="figures">
         <div id="batting"></div>
@@ -243,6 +251,10 @@
       <div id="keys" class="keys">
         <button type="button" data-runs="0">0</button><button type="button" data-runs="1">1</button><button type="button" data-runs="2">2</button><button type="button" data-runs="3">3</button><button type="button" data-runs="4" class="hit">4</button><button type="button" data-runs="6" class="hit">6</button>
         <button id="open-wicket" class="wicket-key" type="button">Wicket</button>
+        <button class="extra-key" type="button" data-extra="wide">Wide</button>
+        <button class="extra-key" type="button" data-extra="noball">No-ball</button>
+        <button class="extra-key" type="button" data-extra="bye">Bye</button>
+        <button class="extra-key" type="button" data-extra="legbye">Leg bye</button>
       </div>
       <button id="choose" class="main-button" type="button" hidden></button>
       <section id="innings-over" class="ready-card" hidden>
@@ -260,8 +272,17 @@
     <button id="pick-close" class="text-button" type="button">Not now</button>
   </dialog>
 
+  <dialog id="extra" class="sheet" aria-labelledby="extra-title">
+    <h2 id="extra-title"></h2>
+    <p id="extra-text"></p>
+    <div id="extra-runs"></div>
+    <button id="extra-wicket" class="outline-button" type="button">There was also a wicket</button>
+    <button id="extra-close" class="text-button" type="button">Cancel</button>
+  </dialog>
+
   <dialog id="wicket" class="sheet" aria-labelledby="wicket-title">
     <h2 id="wicket-title">How did they get out?</h2>
+    <p id="wicket-note" hidden></p>
     <form id="wicket-form" novalidate>
       <div class="choices two"><label><input type="radio" name="how" value="bowled"><span>Bowled</span></label><label><input type="radio" name="how" value="caught"><span>Caught</span></label><label><input type="radio" name="how" value="runout"><span>Run out</span></label><label><input type="radio" name="how" value="lbw"><span>LBW</span></label><label><input type="radio" name="how" value="stumped"><span>Stumped</span></label><label><input type="radio" name="how" value="hitwicket"><span>Hit wicket</span></label></div>
       <div id="runout-rows" hidden>
@@ -270,7 +291,7 @@
           <label><input type="radio" name="out" value="0"><span id="out-striker"></span></label>
           <label><input type="radio" name="out" value="1"><span id="out-other"></span></label>
         </div>
-        <p>Runs completed before the run out</p>
+        <p id="ran-title"></p>
         <div class="choices four">
           <label><input type="radio" name="ran" value="0" checked><span>0</span></label>
           <label><input type="radio" name="ran" value="1"><span>1</span></label>

@@ -248,10 +248,10 @@ input::placeholder { color: var(--text); opacity: .6; }
 /* Scoring */
 #score main { display: grid; gap: 11px; padding-top: 12px; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
 #score header h1 { font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.board { padding: 14px 18px; border-radius: 18px; background: var(--header); color: var(--on-header); }
+.board { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; padding: 12px 18px; border-radius: 18px; background: var(--header); color: var(--on-header); }
 .board strong { display: block; font-size: 54px; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.board p { overflow-wrap: anywhere; font-weight: 600; }
-.board p:last-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+.board p { grid-column: 1 / -1; grid-row: 1; overflow-wrap: anywhere; font-weight: 600; }
+.board span { display: block; font-size: 15px; font-weight: 600; line-height: 1.4; text-align: right; }
 .figures { padding: 6px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .figures:not(:has(b)) { display: none; }
 .figures #bowling:not(:empty) { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
@@ -262,15 +262,24 @@ input::placeholder { color: var(--text); opacity: .6; }
 .facing small { padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 13px; white-space: nowrap; }
 .over-row { display: flex; align-items: center; gap: 12px; }
 #score .over-row h2 { flex: none; margin: 0; font-size: 15px; }
-.over-row ol { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.over-row li { min-width: 34px; height: 34px; padding: 0 6px; display: grid; place-items: center; border: 1px solid var(--field-border); border-radius: 99px; font-weight: 700; }
+.over-row ol { flex: 1; min-height: 34px; display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.over-row li { flex: none; min-width: 34px; height: 34px; padding: 0 6px; display: grid; place-items: center; border: 1px solid var(--field-border); border-radius: 99px; font-weight: 700; }
 .over-row .hit { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .over-row .out { background: var(--wicket); border-color: var(--wicket); color: var(--on-wicket); }
-.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.keys button { min-height: 68px; border: 1px solid var(--field-border); border-radius: 16px; background: var(--surface); font-size: 26px; font-weight: 750; user-select: none; -webkit-user-select: none; }
+.keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+.keys button { min-height: 60px; border: 1px solid var(--field-border); border-radius: 16px; background: var(--surface); font-size: 26px; font-weight: 750; user-select: none; -webkit-user-select: none; }
 .keys button:active { transform: scale(.95); }
 .keys .hit { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .keys .wicket-key { grid-column: span 2; font-size: 21px; }
+.keys .extra-key { min-height: 50px; padding: 0 2px; font-size: 16px; }
+.free-hit { justify-self: end; padding: 0 12px; border-radius: 99px; font-size: 15px; background: var(--accent); color: var(--on-accent); font-weight: 700; text-align: center; }
+.board p:has(+ b:not([hidden])) { grid-column: 1; }
+.board b { grid-row: 1; grid-column: 2; }
+.extra-keys { display: grid; grid-template-columns: repeat(var(--columns), 1fr); gap: 8px; }
+.extra-keys button { min-height: 58px; border: 1px solid var(--field-border); border-radius: 14px; background: var(--surface); font-size: 22px; font-weight: 700; }
+#extra-runs p { margin: 14px 0 6px; font-weight: 600; }
+#extra .outline-button { margin: 18px 0 0; border-color: var(--wicket); }
+#wicket-note { margin: 0 0 12px; }
 .keys .wicket-key, .main-button.wicket-key { background: var(--wicket); border-color: var(--wicket); color: var(--on-wicket); }
 #score .outline-button { margin: 0; border-width: 1px; border-color: var(--field-border); }
 

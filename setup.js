@@ -32,7 +32,7 @@ function refresh() {
       `${teamName(draft, t)} has ${players.length} players called ${name}.`).join(' ')
       + ' Give each one a number, like their shirt number, so their runs and wickets don\'t get mixed up.';
   }
-  $('overs').hidden = draft.type === 'test';
+  $('overs').hidden = $('free-hit-rule').hidden = draft.type === 'test';
   $('extras-summary').textContent = `Wide: ${runs(draft.wideRuns)}\nNo-ball: ${runs(draft.noBallRuns)}`;
   $('custom-overs-row').hidden = draft.overs !== 'custom';
   $('decision').hidden = draft.tossWinner === null;
@@ -275,7 +275,7 @@ function showReady() {
   const length = match.type === 'test' ? 'Test match, two innings each' : `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each`;
   $('ready-format').textContent = `${length}, ${draft.size} players a side`;
   const rule = ({ runs: n, again }) => `${runs(n)}, ${again ? 'bowled again' : 'not bowled again'}`;
-  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}`;
+  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}`;
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
     $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {

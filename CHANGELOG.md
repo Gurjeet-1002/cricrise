@@ -5,6 +5,8 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Extras: wides, no-balls, byes, and leg byes, using the rules chosen for the match. Wickets on extras are limited to the ones that are allowed.
+- An optional free hit after a no-ball.
 - Ball-by-ball scoring for the first innings of a white-ball match: runs, six kinds of wicket, automatic strike changes, and a new bowler each over.
 - Undo, one step at a time, for balls, wickets, and choices of batter or bowler.
 - Matches save after every ball, and the dashboard lists recent ones to continue.

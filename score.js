@@ -17,7 +17,9 @@ function scoreInnings(match) {
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
     batters: [], bowlers: [],
-    over: [], overRuns: 0, // The current over, or the last one until the next ball.
+    extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
+    freeHit: false, // Is the next ball a free hit?
+    over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
     done: null, // 'all out' or 'overs'
     need: null, // What must be chosen before the next ball: 'batter' or 'bowler'
   };
@@ -41,29 +43,51 @@ function batterIn(s, player) {
 
 function bowlerOn(s, player) {
   s.bowler = player;
-  if (!s.bowlers.some((b) => b.player === player)) s.bowlers.push({ player, balls: 0, runs: 0, wickets: 0, maidens: 0 });
+  if (!s.bowlers.some((b) => b.player === player)) s.bowlers.push({ player, balls: 0, runs: 0, wickets: 0, maidens: 0, wides: 0, noballs: 0 });
 }
 
 const changeEnds = (s) => { [s.striker, s.nonStriker] = [s.nonStriker, s.striker]; };
 
+// extras: { type: 'wide' | 'noball' | 'bye' | 'legbye', ran }. ran is what the batters ran
+// without hitting the ball. The match's own rules add the runs for a wide or no-ball.
 function ballBowled(s, ball, match) {
-  if (s.balls % 6 === 0) {
+  if (s.overDone) {
     s.over = [];
     s.overRuns = 0;
+    s.overDone = false;
   }
   const batter = s.batters.find((b) => b.player === ball.striker);
   const bowler = s.bowlers.find((b) => b.player === ball.bowler);
-  s.balls++;
-  batter.balls++;
-  bowler.balls++;
-  s.runs += ball.runs;
-  s.overRuns += ball.runs;
+  const type = ball.extras?.type;
+  const ran = ball.extras?.ran || 0;
+  const penalty = rule(match, type)?.runs || 0;
+  const legal = isLegal(match, type);
+  if (legal) {
+    s.balls++;
+    bowler.balls++;
+  }
+  if (type !== 'wide') batter.balls++;
+
+  s.runs += ball.runs + penalty + ran;
   batter.runs += ball.runs;
-  bowler.runs += ball.runs;
   if (ball.runs === 4) batter.fours++;
   if (ball.runs === 6) batter.sixes++;
+  if (type === 'wide') {
+    s.extras.wide += penalty + ran;
+    bowler.wides++;
+  } else if (type === 'noball') {
+    s.extras.noball += penalty;
+    s.extras.bye += ran;
+    bowler.noballs++;
+  } else if (type) {
+    s.extras[type] += ran;
+  }
+  // Byes and leg byes aren't the bowler's fault, but everything from a wide is.
+  const conceded = ball.runs + penalty + (type === 'wide' ? ran : 0);
+  bowler.runs += conceded;
+  s.overRuns += conceded;
   s.over.push(ball);
-  if (ball.runs % 2) changeEnds(s);
+  if ((ball.runs + ran) % 2) changeEnds(s);
 
   const { wicket } = ball;
   if (wicket) {
@@ -74,7 +98,8 @@ function ballBowled(s, ball, match) {
     else s.nonStriker = null;
   }
 
-  if (s.balls % 6 === 0) {
+  if (legal && s.balls % 6 === 0) {
+    s.overDone = true;
     if (s.overRuns === 0) bowler.maidens++;
     s.lastBowler = s.bowler;
     s.bowler = null;
@@ -86,17 +111,32 @@ function ballBowled(s, ball, match) {
     [s.striker, s.nonStriker] = wicket.facing === 'new' ? [null, stayed] : [stayed, null];
   }
 
+  if (type === 'noball') s.freeHit = Boolean(match.extras.freeHit);
+  else if (type !== 'wide') s.freeHit = false; // A wide doesn't use up a free hit.
+
   if (s.wickets === match.teams[s.batting].players.length - 1) s.done = 'all out';
   else if (s.balls === match.overs * 6) s.done = 'overs';
 }
 
-// wicket: { how, out, fielder, facing }. facing is only for run outs: 'new' or 'stayed'.
-const makeBall = (s, runs, wicket = null) =>
-  ({ type: 'ball', striker: s.striker, nonStriker: s.nonStriker, bowler: s.bowler, runs, extras: null, wicket });
+// The match's rule for a wide or a no-ball. Other balls have none.
+const rule = (match, type) => ({ wide: match.extras?.wide, noball: match.extras?.noBall })[type];
+const isLegal = (match, type) => !rule(match, type)?.again;
 
-// Would a wicket on the next ball end the innings?
-const lastWicket = (s, match) =>
-  s.wickets + 1 === match.teams[s.batting].players.length - 1 || s.balls + 1 === match.overs * 6;
+// wicket: { how, out, fielder, facing }. facing is only for run outs: 'new' or 'stayed'.
+const makeBall = (s, runs, wicket = null, extras = null) =>
+  ({ type: 'ball', striker: s.striker, nonStriker: s.nonStriker, bowler: s.bowler, runs, extras, wicket });
+
+// The ways a batter can be out on this kind of ball.
+function possibleWickets(s, type) {
+  if (s.freeHit || (type && type !== 'wide')) return ['runout'];
+  if (type === 'wide') return ['runout', 'stumped', 'hitwicket'];
+  return Object.keys(WICKETS);
+}
+
+// Would a wicket on this ball end the innings?
+const lastWicket = (s, match, type) =>
+  s.wickets + 1 === match.teams[s.batting].players.length - 1
+  || (isLegal(match, type) && s.balls + 1 === match.overs * 6);
 
 const waitingBatters = (s, match) =>
   match.teams[s.batting].players.map((_, p) => p).filter((p) => !s.batters.some((b) => b.player === p));
@@ -109,5 +149,5 @@ const oversText = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
 const runRate = (runs, balls) => (balls ? (runs * 6 / balls).toFixed(2) : '0.00');
 
 if (typeof module !== 'undefined') {
-  module.exports = { scoreInnings, makeBall, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

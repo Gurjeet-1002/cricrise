@@ -98,9 +98,11 @@ test('white ball has one innings each, and a Test has two with no over limit', (
 
 test('the teams decide what a wide and a no-ball are worth', () => {
   const standard = { runs: 1, again: true };
-  assert.deepEqual(checkDraft(ready()).match.extras, { wide: standard, noBall: standard });
+  assert.deepEqual(checkDraft(ready()).match.extras, { wide: standard, noBall: standard, freeHit: false });
   const { extras } = checkDraft(ready({ wideRuns: '0', noBallRuns: '2', noBallAgain: 'no' })).match;
-  assert.deepEqual(extras, { wide: { runs: 0, again: true }, noBall: { runs: 2, again: false } });
+  assert.deepEqual(extras, { wide: { runs: 0, again: true }, noBall: { runs: 2, again: false }, freeHit: false });
+  assert.equal(checkDraft(ready({ freeHit: 'yes' })).match.extras.freeHit, true);
+  assert.equal(checkDraft(ready({ freeHit: 'yes', type: 'test' })).match.extras.freeHit, false);
 });
 
 test('a saved draft comes back, and a damaged one is safe', () => {

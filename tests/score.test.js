@@ -1,12 +1,13 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreInnings, makeBall, lastWicket, waitingBatters, freeBowlers, oversText, runRate } = require('../score.js');
+const { scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate } = require('../score.js');
 
-// Plays a short script: numbers are runs, and objects are wickets.
+// Plays a short script: numbers are runs, and objects are wickets ({ how }) or extras ({ type, ran }).
 // New batters and bowlers are chosen in order unless the script says otherwise.
-function play({ size = 11, overs = 10, balls = [] } = {}) {
+const RULES = { wide: { runs: 1, again: true }, noBall: { runs: 1, again: true }, freeHit: false };
+function play({ size = 11, overs = 10, balls = [], rules = RULES } = {}) {
   const team = () => ({ players: Array.from({ length: size }, (_, i) => ({ label: `P${i}` })) });
-  const match = { overs, battingFirst: 0, teams: [team(), team()], events: [] };
+  const match = { overs, extras: rules, battingFirst: 0, teams: [team(), team()], events: [] };
   const fill = () => {
     let s = scoreInnings(match);
     while (s.need) {
@@ -18,8 +19,9 @@ function play({ size = 11, overs = 10, balls = [] } = {}) {
   };
   let s = fill();
   for (const ball of balls) {
-    const { runs = 0, ...wicket } = typeof ball === 'number' ? { runs: ball } : ball;
-    match.events.push(makeBall(s, runs, wicket.how ? { out: s.striker, fielder: null, facing: null, ...wicket } : null));
+    if (s.done) break;
+    const { runs = 0, type, ran = 0, ...wicket } = typeof ball === 'number' ? { runs: ball } : ball;
+    match.events.push(makeBall(s, runs, wicket.how ? { out: s.striker, fielder: null, facing: null, ...wicket } : null, type ? { type, ran } : null));
     s = fill();
   }
   return { match, s };
@@ -119,19 +121,22 @@ test('removing the last event goes back exactly one step', () => {
 
 test('totals always agree over many random innings', () => {
   for (let game = 0; game < 200; game++) {
-    const balls = Array.from({ length: 60 }, () => {
+    const balls = Array.from({ length: 150 }, () => {
       const r = Math.random();
       if (r < .06) return { how: 'caught' };
       if (r < .09) return { how: 'runout', runs: 1, facing: r < .075 ? 'new' : 'stayed' };
+      if (r < .15) return { type: 'wide', ran: Math.floor(Math.random() * 3) };
+      if (r < .20) return { type: 'noball', runs: Math.floor(Math.random() * 5) };
+      if (r < .23) return { type: 'noball', ran: 1 };
+      if (r < .30) return { type: r < .27 ? 'bye' : 'legbye', ran: 1 + Math.floor(Math.random() * 4) };
       return [0, 1, 2, 3, 4, 6][Math.floor(Math.random() * 6)];
     });
-    let last;
-    for (let n = 1; n <= balls.length && !last?.s.done; n++) last = play({ balls: balls.slice(0, n) });
-    const { s } = last;
+    const { s } = play({ balls });
     const sum = (list, key) => list.reduce((total, item) => total + item[key], 0);
-    assert.equal(sum(s.batters, 'runs'), s.runs);
-    assert.equal(sum(s.bowlers, 'runs'), s.runs);
-    assert.equal(sum(s.batters, 'balls'), s.balls);
+    const { wide, noball, bye, legbye } = s.extras;
+    assert.equal(sum(s.batters, 'runs') + wide + noball + bye + legbye, s.runs);
+    assert.equal(sum(s.bowlers, 'runs') + bye + legbye, s.runs);
+    assert.equal(sum(s.batters, 'balls'), s.balls + sum(s.bowlers, 'noballs'));
     assert.equal(sum(s.bowlers, 'balls'), s.balls);
     assert.equal(s.batters.filter((b) => b.out).length, s.wickets);
     assert.ok(s.done);
@@ -142,4 +147,86 @@ test('overs and run rate are written the usual way', () => {
   assert.deepEqual([0, 5, 6, 50].map(oversText), ['0.0', '0.5', '1.0', '8.2']);
   assert.equal(runRate(86, 50), '10.32');
   assert.equal(runRate(0, 0), '0.00');
+});
+
+test('a wide adds runs to the bowler but not a ball, and nobody faces it', () => {
+  const { s } = play({ balls: [{ type: 'wide' }, { type: 'wide', ran: 1 }] });
+  assert.deepEqual([s.runs, s.balls, s.extras.wide, s.striker], [3, 0, 3, 1]);
+  assert.deepEqual([bowler(s, 0).runs, bowler(s, 0).balls, bowler(s, 0).wides], [3, 0, 2]);
+  assert.equal(batter(s, 0).balls, 0);
+  assert.equal(s.over.length, 2);
+});
+
+test('runs hit off a no-ball go to the batter', () => {
+  const { s } = play({ balls: [{ type: 'noball', runs: 4 }] });
+  assert.deepEqual([s.runs, s.balls, s.extras.noball], [5, 0, 1]);
+  assert.deepEqual([batter(s, 0).runs, batter(s, 0).balls, batter(s, 0).fours], [4, 1, 1]);
+  assert.equal(bowler(s, 0).runs, 5);
+});
+
+test('byes run off a no-ball are not charged to the bowler', () => {
+  const { s } = play({ balls: [{ type: 'noball', ran: 1 }] });
+  assert.deepEqual([s.runs, s.extras.noball, s.extras.bye, s.striker], [2, 1, 1, 1]);
+  assert.equal(bowler(s, 0).runs, 1);
+});
+
+test('byes and leg byes count as a ball, but not for the batter or bowler', () => {
+  const { s } = play({ balls: [{ type: 'bye', ran: 1 }, { type: 'legbye', ran: 2 }] });
+  assert.deepEqual([s.runs, s.balls, s.extras.bye, s.extras.legbye, s.striker], [3, 2, 1, 2, 1]);
+  assert.equal(batter(s, 0).runs + batter(s, 1).runs + bowler(s, 0).runs, 0);
+  assert.deepEqual([batter(s, 0).balls, batter(s, 1).balls], [1, 1]);
+});
+
+test('an over with a wide still needs six proper balls', () => {
+  const balls = [0, 0, 0, 0, 0, { type: 'wide' }];
+  const before = play({ balls }).s;
+  assert.deepEqual([before.balls, before.bowler], [5, 0]);
+  const after = play({ balls: [...balls, 0] }).s;
+  assert.deepEqual([after.balls, after.over.length, after.lastBowler, bowler(after, 0).maidens], [6, 7, 0, 0]);
+});
+
+test('a wide at the start of an over belongs to the new over', () => {
+  const { s } = play({ balls: [0, 0, 0, 0, 0, 0, { type: 'wide' }, { type: 'wide' }, 1] });
+  assert.deepEqual([s.over.length, s.balls, bowler(s, 1).runs], [3, 7, 3]);
+});
+
+test('byes do not spoil a maiden over', () => {
+  const { s } = play({ balls: [0, 0, { type: 'bye', ran: 2 }, 0, 0, 0] });
+  assert.equal(bowler(s, 0).maidens, 1);
+});
+
+test('the match\'s own rules decide what extras are worth', () => {
+  const rules = { wide: { runs: 0, again: true }, noBall: { runs: 2, again: false } };
+  const { s } = play({ rules, balls: [{ type: 'wide' }, { type: 'noball', runs: 1 }] });
+  assert.deepEqual([s.runs, s.balls, s.extras.wide, s.extras.noball], [3, 1, 0, 2]);
+  const last = play({ rules, overs: 1, balls: [0, 0, 0, 0, 0, { type: 'noball' }] }).s;
+  assert.equal(last.done, 'overs');
+});
+
+test('the innings does not end on a wide', () => {
+  const { s, match } = play({ overs: 1, balls: [0, 0, 0, 0, 0, { type: 'wide' }] });
+  assert.equal(s.done, null);
+  assert.equal(lastWicket(s, match), true);
+  assert.equal(lastWicket(s, match, 'wide'), false);
+});
+
+test('only some wickets are possible on extras', () => {
+  const { s } = play();
+  assert.equal(possibleWickets(s).length, 6);
+  assert.deepEqual(possibleWickets(s, 'wide'), ['runout', 'stumped', 'hitwicket']);
+  assert.deepEqual(possibleWickets(s, 'noball'), ['runout']);
+  assert.deepEqual(possibleWickets(s, 'bye'), ['runout']);
+  const stumped = play({ balls: [{ type: 'wide', how: 'stumped' }] }).s;
+  assert.deepEqual([stumped.runs, stumped.balls, stumped.wickets, stumped.striker, bowler(stumped, 0).wickets], [1, 0, 1, 2, 1]);
+});
+
+test('a free hit follows a no-ball and lasts until a proper ball', () => {
+  const rules = { ...RULES, freeHit: true };
+  const free = (...balls) => play({ rules, balls }).s.freeHit;
+  assert.equal(free({ type: 'noball' }), true);
+  assert.equal(free({ type: 'noball' }, { type: 'wide' }), true);
+  assert.equal(free({ type: 'noball' }, 4), false);
+  assert.equal(free({ type: 'noball' }, { type: 'noball' }), true);
+  assert.deepEqual(possibleWickets(play({ rules, balls: [{ type: 'noball' }] }).s), ['runout']);
+  assert.equal(play({ balls: [{ type: 'noball' }] }).s.freeHit, false);
 });

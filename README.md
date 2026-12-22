@@ -8,13 +8,13 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-Just started. You can set up a white-ball match and score the first innings. Wides, no-balls, and byes come next.
+Just started. You can set up a white-ball match and score the first innings, with extras. The second innings comes next.
 
 ## Plan
 
 - [x] 1. Match setup: teams, players, overs, and toss
 - [x] 2. Ball-by-ball scoring: runs, wickets, and automatic strike changes
-- [ ] 3. Extras and undo: wides, no-balls, byes, and fixing mistakes
+- [x] 3. Extras and undo: wides, no-balls, byes, and fixing mistakes
 - [ ] 4. Second innings: target, runs needed, and the result
 - [ ] 5. Full scorecard, with WhatsApp sharing
 - [ ] 6. Saved matches

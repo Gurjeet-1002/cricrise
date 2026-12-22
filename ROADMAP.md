@@ -28,7 +28,7 @@ Each rule can be switched on or off for a match.
 - Last man batting
 - One-tip-one-hand catches
 - No LBW
-- Wides and no-balls: 0, 1, or 2 runs, bowled again or not (the choice is done)
+- Wides and no-balls: 0, 1, or 2 runs, bowled again or not, with an optional free hit (done)
 
 ### During the match
 - Add a late player, correct a name, swap the strike, or change the bowler

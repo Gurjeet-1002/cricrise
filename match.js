@@ -10,6 +10,7 @@ const CHOICES = {
   wideAgain: ['yes', 'no'],
   noBallRuns: ['1', '0', '2'],
   noBallAgain: ['yes', 'no'],
+  freeHit: ['no', 'yes'],
 };
 
 function newDraft() {
@@ -91,6 +92,7 @@ function checkDraft(draft) {
       extras: {
         wide: { runs: Number(draft.wideRuns), again: draft.wideAgain === 'yes' },
         noBall: { runs: Number(draft.noBallRuns), again: draft.noBallAgain === 'yes' },
+        freeHit: !test && draft.freeHit === 'yes',
       },
       teams: names.map((name, t) => ({ name, players: listPlayers(draft, t) })),
       toss: { winner: draft.tossWinner, decision: draft.decision },
