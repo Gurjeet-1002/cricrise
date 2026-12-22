@@ -37,6 +37,7 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
     batters: [], bowlers: [],
+    falls: [], // The score each time a wicket fell.
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
     over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
@@ -113,6 +114,7 @@ function ballBowled(s, ball, match) {
   if (wicket) {
     s.wickets++;
     s.batters.find((b) => b.player === wicket.out).out = { how: wicket.how, fielder: wicket.fielder, bowler: ball.bowler };
+    s.falls.push({ player: wicket.out, runs: s.runs, wickets: s.wickets, balls: s.balls });
     if (WICKETS[wicket.how].bowler) bowler.wickets++;
     if (s.striker === wicket.out) s.striker = null;
     else s.nonStriker = null;
@@ -179,6 +181,68 @@ function needText(match, s) {
 
 const runRate = (runs, balls) => (balls ? (runs * 6 / balls).toFixed(2) : '0.00');
 
+// Everything the scorecard shows for each innings, in words and numbers.
+function scoreCard(match) {
+  return scoreMatch(match).innings.map((s) => {
+    const batter = (p) => match.teams[s.batting].players[p].label;
+    const bowler = (p) => match.teams[s.bowling].players[p].label;
+    const { wide, noball, bye, legbye } = s.extras;
+    const parts = [[wide, 'wd'], [noball, 'nb'], [bye, 'b'], [legbye, 'lb']].filter(([n]) => n);
+    return {
+      team: match.teams[s.batting].name,
+      score: `${s.runs}/${s.wickets}`,
+      overs: oversText(s.balls),
+      rate: runRate(s.runs, s.balls),
+      batters: s.batters.map((b) => ({
+        name: batter(b.player), how: b.out ? outText(b.out, bowler) : s.done ? 'not out' : 'batting', out: Boolean(b.out),
+        runs: b.runs, balls: b.balls, fours: b.fours, sixes: b.sixes,
+        strikeRate: b.balls ? (b.runs * 100 / b.balls).toFixed(1) : '-',
+      })),
+      waiting: waitingBatters(s, match).map(batter),
+      waitingTitle: s.done ? 'Did not bat' : 'Yet to bat',
+      extras: wide + noball + bye + legbye,
+      extrasText: parts.map(([n, name]) => `${name} ${n}`).join(', '),
+      falls: s.falls.map((f) => `${f.runs}/${f.wickets} ${batter(f.player)} (${oversText(f.balls)})`),
+      bowlers: s.bowlers.map((b) => ({
+        name: bowler(b.player), overs: oversText(b.balls), maidens: b.maidens, runs: b.runs, wickets: b.wickets,
+        economy: b.balls ? runRate(b.runs, b.balls) : '-',
+      })),
+    };
+  });
+}
+
+// How a batter got out, the way scorecards write it: "c Raj b Vik".
+function outText({ how, fielder, bowler }, name) {
+  const by = fielder === null || fielder === undefined ? null : name(fielder);
+  const b = `b ${name(bowler)}`;
+  if (how === 'bowled') return b;
+  if (how === 'lbw') return `lbw ${b}`;
+  if (how === 'hitwicket') return `hit wicket ${b}`;
+  if (how === 'runout') return by ? `run out (${by})` : 'run out';
+  if (how === 'stumped') return by ? `st ${by} ${b}` : `stumped ${b}`;
+  if (fielder === bowler) return `c & ${b}`;
+  return by ? `c ${by} ${b}` : `caught ${b}`;
+}
+
+// One line on where the match stands.
+function statusText(match) {
+  const { current: s, target, chasing, result } = scoreMatch(match);
+  if (result) return resultText(match, result);
+  if (chasing) return needText(match, s);
+  return s.done ? `${match.teams[s.bowling].name} need ${target} to win` : `${match.teams[s.batting].name} are batting`;
+}
+
+// The scorecard as a message. WhatsApp shows text between stars in bold.
+function shareText(match) {
+  const innings = scoreCard(match).map((n) => [
+    `*${n.team} ${n.score}* (${n.overs} overs)`,
+    ...n.batters.map((b) => `${b.name} ${b.runs} (${b.balls}) ${b.how}`),
+    `Extras ${n.extras}`,
+    ...(n.bowlers.length ? ['_Bowling_', ...n.bowlers.map((b) => `${b.name} ${b.wickets}/${b.runs} (${b.overs})`)] : []),
+  ].join('\n'));
+  return [`*${match.teams[0].name} vs ${match.teams[1].name}*\n${statusText(match)}`, ...innings, 'Scored with CricRise'].join('\n\n');
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

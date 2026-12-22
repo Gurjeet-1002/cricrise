@@ -5,6 +5,8 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Full scorecard for both innings, during or after a match: batting, how each batter got out, extras, fall of wickets, and bowling.
+- Share the scorecard on WhatsApp, or copy it as text.
 - The second innings: the target, runs needed, balls left, and the rate needed.
 - The result: who won and by how much, or a tie. Undo can reopen a finished match.
 - Recent matches on the dashboard show both teams' scores and the result.

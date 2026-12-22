@@ -30,7 +30,7 @@ systemDark.addEventListener('change', showMode);
 
 // Screens
 function show(screen) {
-  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score']) $(id).hidden = id !== screen;
+  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score', 'card']) $(id).hidden = id !== screen;
   if (screen === 'tutorial') {
     $('slides').scrollLeft = 0;
     showSlide();
@@ -42,13 +42,14 @@ function show(screen) {
 // history.state.depth counts how many screens we are from the dashboard.
 function showCurrent() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score' }[location.hash] || 'dashboard';
+  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score', '#card': 'card' }[location.hash] || 'dashboard';
   if (screen === 'ready' && !showReady()) screen = 'setup';
   if (screen === 'score' && !showScore()) screen = 'dashboard';
+  if (screen === 'card' && !showCard()) screen = 'dashboard';
   if (screen === 'dashboard') showRecent();
   show(screen);
   scrollTo(0, 0);
-  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', card: 'card-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
   if (screen === 'score') askOpeners();
 }
 const depth = () => history.state?.depth || 0;
@@ -59,7 +60,7 @@ function go(screen) {
 function goBack() {
   if (depth()) return history.back();
   // Opened straight on this screen, so there is nothing to go back to.
-  history.replaceState(null, '', location.hash === '#ready' ? '#setup' : location.pathname);
+  history.replaceState(null, '', { '#ready': '#setup', '#card': '#score' }[location.hash] || location.pathname);
   showCurrent();
 }
 // Opens a screen so that going back from it leads to the dashboard.

@@ -85,6 +85,8 @@ function showScore() {
   $('choose').textContent = question(s).button;
   $('innings-over').hidden = !s.done;
   $('start-second').hidden = chasing || !s.done;
+  $('full-card').hidden = !result;
+  $('open-card').hidden = !innings[0].bowlers.length;
   if (result) {
     $('innings-title').textContent = resultText(match, result);
     $('innings-text').textContent = innings.map((n) =>

@@ -8,7 +8,7 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-Just started. You can set up a white-ball match and score all of it, from the first ball to the result. The full scorecard comes next.
+Just started. You can set up a white-ball match and score all of it, from the first ball to the result, then share the full scorecard. The saved matches screen comes next.
 
 ## Plan
 
@@ -16,7 +16,7 @@ Just started. You can set up a white-ball match and score all of it, from the fi
 - [x] 2. Ball-by-ball scoring: runs, wickets, and automatic strike changes
 - [x] 3. Extras and undo: wides, no-balls, byes, and fixing mistakes
 - [x] 4. Second innings: target, runs needed, and the result
-- [ ] 5. Full scorecard, with WhatsApp sharing
+- [x] 5. Full scorecard, with WhatsApp sharing
 - [ ] 6. Saved matches
 
 ## Tests
