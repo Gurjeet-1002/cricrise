@@ -184,6 +184,14 @@
           </details>
         </fieldset>
         <fieldset>
+          <legend>Add a wagon wheel?</legend>
+          <p id="wagon-text">It shows where each batter hits the ball. After every scoring shot, you tap where the ball went.</p>
+          <div class="choices two" role="radiogroup" aria-describedby="wagon-text">
+            <label><input type="radio" name="wagon" value="yes"><span>Yes</span></label>
+            <label><input type="radio" name="wagon" value="no"><span>No</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
           <legend>Who won the toss?</legend>
           <button id="open-coin" class="outline-button" type="button">Flip a coin</button>
           <div class="choices two">
@@ -282,8 +290,33 @@
       </section>
       <a id="share" class="main-button" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
       <button id="copy" class="outline-button" type="button">Copy scorecard</button>
+      <button id="open-details" class="outline-button" type="button"></button>
       <div id="card-innings"></div>
       <button id="fix" class="text-button" type="button">Fix a mistake in this match</button>
+    </main>
+  </div>
+
+  <div id="details" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="details-title" tabindex="-1">Batting details</h1>
+    </header>
+    <main>
+      <div class="pickers">
+        <label>Innings<select id="pick-innings"></select></label>
+        <label>Batter<select id="pick-batter"></select></label>
+      </div>
+      <section id="wheel" class="innings">
+        <h2>Wagon wheel</h2>
+        <svg id="wheel-ground" class="ground" viewBox="-105 -105 210 210" role="img"></svg>
+        <ul id="wheel-key" class="wheel-key"></ul>
+        <p id="wheel-note" role="status"></p>
+      </section>
+      <p id="wheel-off" class="empty">The wagon wheel was off for this match. You can turn it on when you set up a match.</p>
+      <section class="innings">
+        <h2>Batter v bowler</h2>
+        <div id="versus"></div>
+      </section>
     </main>
   </div>
 
@@ -303,6 +336,13 @@
     <h2 id="pick-title"></h2>
     <div id="pick-list" class="pick-list"></div>
     <button id="pick-close" class="text-button" type="button">Not now</button>
+  </dialog>
+
+  <dialog id="shot" class="sheet" aria-labelledby="shot-title">
+    <h2 id="shot-title">Where did the ball go?</h2>
+    <p id="shot-text"></p>
+    <svg id="shot-ground" class="ground" viewBox="-105 -105 210 210" aria-hidden="true"></svg>
+    <button id="shot-skip" class="outline-button" type="button">Skip</button>
   </dialog>
 
   <dialog id="end" class="sheet" aria-labelledby="end-title">
@@ -434,5 +474,6 @@
   <script src="scorer.js"></script>
   <script src="card.js"></script>
   <script src="matches.js"></script>
+  <script src="wagon.js"></script>
 </body>
 </html>

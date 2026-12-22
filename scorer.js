@@ -37,7 +37,8 @@ function addEvent(event) {
   match.events.push(event);
   saveMatches();
   showScore();
-  askNext();
+  if (match.wagon && event.type === 'ball' && event.runs && !event.wicket) askShot(event);
+  else askNext();
 }
 
 const inningsNow = () => scoreMatch(match).current;

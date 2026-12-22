@@ -70,6 +70,7 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
     batters: [], bowlers: [],
+    log: [], // Every ball of the innings.
     falls: [], // The score each time a wicket fell.
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
@@ -143,6 +144,7 @@ function ballBowled(s, ball, match) {
   bowler.runs += conceded;
   s.overRuns += conceded;
   s.over.push(ball);
+  s.log.push(ball);
   if ((ball.runs + ran) % 2) changeEnds(s);
 
   const { wicket } = ball;
@@ -257,6 +259,40 @@ function scoreCard(match) {
   });
 }
 
+// Who scored against whom: one line for each batter and bowler who met, most runs first.
+// Byes and wides aren't the batter's runs, and a run out isn't the bowler's wicket.
+function matchUps(s) {
+  const pairs = new Map();
+  for (const { striker, bowler, runs, extras, wicket } of s.log) {
+    if (extras?.type === 'wide' && !wicket) continue;
+    const key = `${striker}-${bowler}`;
+    if (!pairs.has(key)) pairs.set(key, { batter: striker, bowler, runs: 0, balls: 0, fours: 0, sixes: 0, out: false });
+    const pair = pairs.get(key);
+    pair.runs += runs;
+    if (extras?.type !== 'wide') pair.balls++;
+    if (runs === 4) pair.fours++;
+    if (runs === 6) pair.sixes++;
+    if (wicket && WICKETS[wicket.how].bowler) pair.out = true;
+  }
+  return [...pairs.values()].sort((a, b) => b.runs - a.runs || a.balls - b.balls);
+}
+
+// The wagon wheel is drawn on a circle: the boundary is 100 from the middle (0, 0), and the
+// batter stands at BATTER, facing down. Fours and sixes always finish on the boundary.
+const BATTER = [0, -15];
+function placeShot(x, y, runs) {
+  const [bx, by] = BATTER;
+  const [dx, dy] = [x - bx, y - by];
+  const inside = Math.hypot(x, y) <= 97;
+  if ((inside && runs < 4) || (!dx && !dy)) return [Math.round(x), Math.round(y)];
+  // Where the line from the batter through this point crosses the circle.
+  const edge = runs < 4 ? 97 : 100;
+  const a = dx * dx + dy * dy;
+  const b = bx * dx + by * dy;
+  const far = (-b + Math.sqrt(b * b - a * (bx * bx + by * by - edge * edge))) / a;
+  return [Math.round(bx + dx * far), Math.round(by + dy * far)];
+}
+
 // How a batter got out, the way scorecards write it: "c Raj b Vik".
 function outText({ how, fielder, bowler }, name) {
   const by = fielder === null || fielder === undefined ? null : name(fielder);
@@ -294,5 +330,5 @@ function shareText(match) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

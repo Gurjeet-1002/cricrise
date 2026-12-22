@@ -41,7 +41,8 @@ Each rule can be switched on or off for a match.
 - Milestones: fifties, hundreds, hat-tricks, and runs needed near the end
 
 ### Results
-- Charts: Wagon Wheel, Manhattan, Worm, run rate, and MVP
+- Wagon wheel and batter v bowler figures (done)
+- Charts: Manhattan, Worm, run rate, and MVP
 - Result image to share on WhatsApp and Instagram
 - Backup of matches to a file, and restore from it
 

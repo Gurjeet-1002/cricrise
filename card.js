@@ -61,10 +61,16 @@ function showCard() {
   }));
   $('share').href = `https://wa.me/?text=${encodeURIComponent(shareText(match))}`;
   $('copy').textContent = 'Copy scorecard';
+  $('open-details').textContent = match.wagon ? 'Wagon wheels and batter v bowler' : 'Batter v bowler';
+  $('open-details').hidden = !match.events.some((event) => event.type === 'ball');
   $('fix').hidden = !scoreMatch(match).result;
   return true;
 }
 
+$('open-details').addEventListener('click', () => {
+  chosen = { innings: null, batter: '' };
+  go('details');
+});
 $('fix').addEventListener('click', () => go('score'));
 for (const id of ['open-card', 'full-card']) $(id).addEventListener('click', () => go('card'));
 $('copy').addEventListener('click', async () => {

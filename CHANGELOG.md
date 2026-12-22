@@ -5,6 +5,8 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Wagon wheel for each batter and the whole team. Match setup asks whether to use it, and it's off by default.
+- Batter v bowler: runs, balls, fours, sixes, and strike rate for each batter against each bowler. It works for every match, with or without the wagon wheel.
 - Test match scoring: two innings each, declarations, the follow-on, leads and trails, wins by an innings, and draws.
 - My matches: every saved match, in progress or finished. Continue one, open its scorecard, or delete it.
 - A way to go back from a finished scorecard and fix a mistake.

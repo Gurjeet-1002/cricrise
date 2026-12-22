@@ -275,7 +275,7 @@ function showReady() {
   const length = match.type === 'test' ? 'Test match, two innings each' : `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each`;
   $('ready-format').textContent = `${length}, ${draft.size} players a side`;
   const rule = ({ runs: n, again }) => `${runs(n)}, ${again ? 'bowled again' : 'not bowled again'}`;
-  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}`;
+  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}\nWagon wheel: ${match.wagon ? 'on' : 'off'}`;
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
     $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {

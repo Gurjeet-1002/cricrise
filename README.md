@@ -8,7 +8,7 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-The first six steps are done. You can set up a white-ball or Test match and score all of it, from the first ball to the result, share the full scorecard, and open or delete saved matches. The app isn't online yet.
+The first six steps are done. You can set up a white-ball or Test match and score all of it, from the first ball to the result, share the full scorecard, see wagon wheels and batter v bowler figures, and open or delete saved matches. The app isn't online yet.
 
 ## Plan
 
