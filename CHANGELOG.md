@@ -5,6 +5,7 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- The app logo, rising stumps with a red ball, in `logo.svg`.
 - More features in the roadmap: gully rules, resuming a match, mid-match fixes, rain and super overs, saved teams, toss coin, milestone calls, app languages, result images, backup, and a list for later.
 - A roadmap of all planned features in `ROADMAP.md`.
 - This change log.
