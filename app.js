@@ -131,7 +131,7 @@ const features = {
   matches: { name: 'My matches', screen: 'matches', text: 'Every match you score, with full scorecards you can open again.', icon: '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>' },
   teams: { name: 'Teams', text: 'Save your regular teams, so you never have to type the names again.', icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>' },
   live: { name: 'Watch live', text: 'Enter a match code or open a link to follow the score from another phone.', icon: '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' },
-  voice: { name: 'Voice calls', text: 'Hear every single, four, six, and wicket in Punjabi, Hindi, or English.', icon: '<path d="M4 9v6h4l6 5V4L8 9zM18 9a4 4 0 0 1 0 6"/>' },
+  voice: { name: 'Voice calls', ready: true, text: 'Hear every ball called in Punjabi, Hindi, or English. The app asks when you start a match, and you can change it any time with the speaker button on the scoring screen.', icon: '<path d="M4 9v6h4l6 5V4L8 9zM18 9a4 4 0 0 1 0 6"/>' },
   tournaments: { name: 'Tournaments', text: 'Run a tournament with fixtures, a points table, net run rate, and leaderboards.', icon: '<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8"/>' },
   stats: { name: 'Stats and charts', text: 'See the Manhattan, Worm, run rate, and MVP charts.', icon: '<path d="M4 21v-7M12 21V9M20 21V3"/>' },
   players: { name: 'Players', text: 'Player profiles with career stats, awards, and comparisons.', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-6 8-6s8 2 8 6"/>' },
@@ -139,17 +139,17 @@ const features = {
 };
 
 $('tiles').innerHTML = Object.entries(features)
-  .map(([id, { name, icon, screen }]) =>
-    `<button class="tile" type="button" data-feature="${id}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${screen ? '' : '<small>Soon</small>'}</span>${name}</button>`)
+  .map(([id, { name, icon, screen, ready }]) =>
+    `<button class="tile" type="button" data-feature="${id}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${screen || ready ? '' : '<small>Soon</small>'}</span>${name}</button>`)
   .join('');
 
 $('dashboard').addEventListener('click', (event) => {
   const button = event.target.closest('[data-feature]');
   if (!button) return;
-  const { name, text, screen } = features[button.dataset.feature];
+  const { name, text, screen, ready } = features[button.dataset.feature];
   if (screen) return go(screen);
   $('info-title').textContent = name;
-  $('info-text').textContent = `Coming soon. ${text}`;
+  $('info-text').textContent = ready ? text : `Coming soon. ${text}`;
   $('info').showModal();
 });
 

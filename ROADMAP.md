@@ -37,7 +37,7 @@ Each rule can be switched on or off for a match.
 - Super over for tied matches
 
 ### Voice calls
-- The app says each result aloud ("single", "four", "six", "wicket") in Punjabi, Hindi, or English, with a mute button
+- The app says each result aloud ("single", "four", "six", "wicket") in Punjabi, Hindi, or English, with a mute button (done)
 - Milestones: fifties, hundreds, hat-tricks, and runs needed near the end
 
 ### Results

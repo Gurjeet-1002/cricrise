@@ -230,6 +230,7 @@
     <header>
       <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <h1 id="score-title" tabindex="-1"></h1>
+      <button id="open-voice" class="icon-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z"/><path class="waves" d="M18 9a4 4 0 0 1 0 6"/><path class="cross" d="m17 9 5 6M22 9l-5 6"/></svg></button>
       <button id="open-card" class="header-button" type="button">Scorecard</button>
     </header>
     <main>
@@ -337,6 +338,19 @@
     <button id="wagon-yes" class="main-button" type="button">Yes, turn it on</button>
     <button id="wagon-no" class="outline-button" type="button">No, start without it</button>
     <button id="wagon-cancel" class="text-button" type="button">Cancel</button>
+  </dialog>
+
+  <dialog id="voice" class="sheet" aria-labelledby="voice-title">
+    <h2 id="voice-title">Voice calls</h2>
+    <p>Choose a language to hear every ball called out loud.</p>
+    <div id="voice-choices" class="voice-choices">
+      <button type="button" value="pa"><b lang="pa">ਪੰਜਾਬੀ</b> Punjabi</button>
+      <button type="button" value="hi"><b lang="hi">हिन्दी</b> Hindi</button>
+      <button type="button" value="en"><b>English</b></button>
+      <button type="button" value="">No voice calls</button>
+    </div>
+    <p id="voice-note" class="note" hidden></p>
+    <button id="voice-close" class="text-button" type="button">Cancel</button>
   </dialog>
 
   <dialog id="shot" class="sheet" aria-labelledby="shot-title">
@@ -476,8 +490,10 @@
   <script src="app.js"></script>
   <script src="sound.js"></script>
   <script src="score.js"></script>
+  <script src="calls.js"></script>
   <script src="setup.js"></script>
   <script src="scorer.js"></script>
+  <script src="voice.js"></script>
   <script src="card.js"></script>
   <script src="matches.js"></script>
   <script src="wagon.js"></script>

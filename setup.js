@@ -287,20 +287,23 @@ function showReady() {
   return true;
 }
 
-// The last question before the first ball.
+// The last two questions before the first ball: the wagon wheel, then voice calls.
 $('start-scoring').addEventListener('click', () => $('wagon-ask').showModal());
-$('wagon-yes').addEventListener('click', () => begin(true));
-$('wagon-no').addEventListener('click', () => begin(false));
+for (const [id, wagon] of [['wagon-yes', true], ['wagon-no', false]]) {
+  $(id).addEventListener('click', () => {
+    $('wagon-ask').close();
+    askVoice(null, (voice) => begin({ wagon, voice }));
+  });
+}
 $('wagon-cancel').addEventListener('click', () => $('wagon-ask').close());
 
-function begin(wagon) {
-  $('wagon-ask').close();
+function begin(choices) {
   const { match } = checkDraft(draft);
   // Keep the teams for next time, but every match needs its own toss.
   draft.tossWinner = draft.decision = null;
   changed();
   fill();
-  startMatch({ ...match, wagon });
+  startMatch({ ...match, ...choices });
 }
 
 fill();

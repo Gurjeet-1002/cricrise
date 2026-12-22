@@ -37,6 +37,7 @@ function addEvent(event) {
   match.events.push(event);
   saveMatches();
   showScore();
+  callBall();
   if (match.wagon && event.type === 'ball' && event.runs && !event.wicket) askShot(event);
   else askNext();
 }
@@ -114,6 +115,8 @@ function showScore() {
     $('innings-title').textContent = `${match.teams[s.bowling].name} need ${target} to win`;
     $('innings-text').textContent = `${team} ${s.done === 'all out' ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
   }
+  $('open-voice').classList.toggle('off', !match.voice);
+  $('open-voice').setAttribute('aria-label', `Voice calls: ${match.voice ? LANGUAGES[match.voice] : 'off'}`);
   const last = match.events.at(-1);
   $('undo').hidden = !last;
   if (last) $('undo').textContent = `Undo ${undoName(last)}`;
@@ -265,6 +268,7 @@ $('extra-wicket').addEventListener('click', () => {
 
 $('undo').addEventListener('click', () => {
   match.events.pop();
+  hush();
   saveMatches();
   showScore();
 });
