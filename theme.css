@@ -1,0 +1,46 @@
+/* Day mode is the default. Night mode applies when the phone is in dark mode,
+   or when the user picks it (data-theme="dark" on <html>). */
+:root {
+  color-scheme: light;
+  --header: #0f5132;
+  --on-header: #ffffff;
+  --bg: #f4f7f2;
+  --surface: #ffffff;
+  --text: #16241c;
+  --border: #cfdacf;
+  --accent: #ffc93c; /* fours, sixes, and main buttons */
+  --on-accent: #2b2100;
+  --wicket: #c62828;
+  --on-wicket: #ffffff;
+}
+
+/* Keep the two night blocks below identical. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --header: #0b3b25;
+    --on-header: #ffffff;
+    --bg: #10151f;
+    --surface: #1a2230;
+    --text: #f2f5fa;
+    --border: #34415a;
+    --accent: #b7f34a;
+    --on-accent: #17240a;
+    --wicket: #d13438;
+    --on-wicket: #ffffff;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --header: #0b3b25;
+  --on-header: #ffffff;
+  --bg: #10151f;
+  --surface: #1a2230;
+  --text: #f2f5fa;
+  --border: #34415a;
+  --accent: #b7f34a;
+  --on-accent: #17240a;
+  --wicket: #d13438;
+  --on-wicket: #ffffff;
+}
