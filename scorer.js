@@ -13,6 +13,7 @@ function readMatches(json) {
 
 function saveMatches() {
   $('score-warning').hidden = store.set('matches', JSON.stringify(matches));
+  syncLive();
 }
 
 function startMatch(details) {
@@ -30,6 +31,7 @@ function openMatch(id) {
 
 // Called once the scoring screen is showing, so a new match asks for its openers at once.
 function askOpeners() {
+  syncLive(); // After a restart, sends anything the online copy missed.
   if (!match.events.length) askNext();
 }
 
@@ -52,44 +54,7 @@ function showScore() {
   const test = isTest(match);
   const team = match.teams[s.batting].name;
   $('score-title').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
-  $('board-team').textContent = chasing && !result ? `${team} chasing ${target}`
-    : test ? `${team}, ${inningsName(innings, innings.length - 1)}` : team;
-  $('board-score').textContent = `${s.runs}/${s.wickets}`;
-  $('board-overs').textContent = test ? `${oversText(s.balls)} overs` : `${oversText(s.balls)} of ${count(match.overs, 'over')}`;
-  $('board-rate').textContent = `Run rate ${runRate(s.runs, s.balls)}`;
-  const left = match.overs * 6 - s.balls;
-  $('board-score').classList.toggle('long', $('board-score').textContent.length > 4);
-  if (chasing && !result) $('board-rate').textContent = `Need ${target - s.runs} off ${left}`;
-  $('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
-  if (test && !result && innings.length > 1) {
-    const { lead } = score;
-    if (chasing) $('board-extras').textContent = `${count(match.teams[s.batting].players.length - 1 - s.wickets, 'wicket')} left`;
-    $('board-rate').textContent = chasing ? `Need ${target - s.runs} to win`
-      : lead ? `${lead > 0 ? 'Lead' : 'Trail'} by ${Math.abs(lead)}` : 'Scores level';
-  }
-  $('free-hit').hidden = !s.freeHit || Boolean(s.done);
-
-  const rows = [s.striker, s.nonStriker].filter((p) => p !== null).sort((a, b) =>
-    s.batters.findIndex((x) => x.player === a) - s.batters.findIndex((x) => x.player === b));
-  $('batting').replaceChildren(...rows.map((p) => {
-    const b = s.batters.find((x) => x.player === p);
-    return row(player(s.batting, p), `${b.runs} (${b.balls})`, p === s.striker && !s.done);
-  }));
-  const bowler = s.bowlers.find((b) => b.player === (s.bowler ?? s.lastBowler));
-  $('bowling').replaceChildren(...(bowler
-    ? [row(player(s.bowling, bowler.player), `${bowler.wickets}/${bowler.runs} (${oversText(bowler.balls)})`)] : []));
-
-  $('over-title').textContent = s.overDone ? 'Last over' : 'This over';
-  $('over-balls').replaceChildren(...s.over.map((ball) => {
-    const chip = document.createElement('li');
-    chip.textContent = ballText(ball);
-    if (ball.wicket) chip.className = 'out';
-    else if (ball.runs >= 4) chip.className = 'hit';
-    return chip;
-  }));
-  $('over-row').hidden = !s.bowlers.length;
-  // One line, so a long over never moves the buttons. Slide to the latest ball.
-  requestAnimationFrame(() => { $('over-balls').scrollLeft = $('over-balls').scrollWidth; });
+  showBoard(match);
 
   $('keys').hidden = Boolean(s.need || s.done);
   $('choose').hidden = !s.need;
@@ -115,12 +80,61 @@ function showScore() {
     $('innings-title').textContent = `${match.teams[s.bowling].name} need ${target} to win`;
     $('innings-text').textContent = `${team} ${s.done === 'all out' ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
   }
+  showLive();
   $('open-voice').classList.toggle('off', !match.voice);
   $('open-voice').setAttribute('aria-label', `Voice calls: ${match.voice ? LANGUAGES[match.voice] : 'off'}`);
   const last = match.events.at(-1);
   $('undo').hidden = !last;
   if (last) $('undo').textContent = `Undo ${undoName(last)}`;
   return true;
+}
+
+// The score, the batters and bowler, and the current over. The watch screen has its own
+// copy of these boxes, with the same names after a prefix.
+function showBoard(m, prefix = '') {
+  const at = (id) => $(prefix + id);
+  const score = scoreMatch(m);
+  const { innings, current: s, target, chasing, result } = score;
+  const test = isTest(m);
+  const team = m.teams[s.batting].name;
+  at('board-team').textContent = chasing && !result ? `${team} chasing ${target}`
+    : test ? `${team}, ${inningsName(innings, innings.length - 1)}` : team;
+  at('board-score').textContent = `${s.runs}/${s.wickets}`;
+  at('board-overs').textContent = test ? `${oversText(s.balls)} overs` : `${oversText(s.balls)} of ${count(m.overs, 'over')}`;
+  at('board-rate').textContent = `Run rate ${runRate(s.runs, s.balls)}`;
+  const left = m.overs * 6 - s.balls;
+  at('board-score').classList.toggle('long', at('board-score').textContent.length > 4);
+  if (chasing && !result) at('board-rate').textContent = `Need ${target - s.runs} off ${left}`;
+  at('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
+  if (test && !result && innings.length > 1) {
+    const { lead } = score;
+    if (chasing) at('board-extras').textContent = `${count(m.teams[s.batting].players.length - 1 - s.wickets, 'wicket')} left`;
+    at('board-rate').textContent = chasing ? `Need ${target - s.runs} to win`
+      : lead ? `${lead > 0 ? 'Lead' : 'Trail'} by ${Math.abs(lead)}` : 'Scores level';
+  }
+  at('free-hit').hidden = !s.freeHit || Boolean(s.done);
+
+  const rows = [s.striker, s.nonStriker].filter((p) => p !== null).sort((a, b) =>
+    s.batters.findIndex((x) => x.player === a) - s.batters.findIndex((x) => x.player === b));
+  at('batting').replaceChildren(...rows.map((p) => {
+    const b = s.batters.find((x) => x.player === p);
+    return row(m.teams[s.batting].players[p].label, `${b.runs} (${b.balls})`, p === s.striker && !s.done);
+  }));
+  const bowler = s.bowlers.find((b) => b.player === (s.bowler ?? s.lastBowler));
+  at('bowling').replaceChildren(...(bowler
+    ? [row(m.teams[s.bowling].players[bowler.player].label, `${bowler.wickets}/${bowler.runs} (${oversText(bowler.balls)})`)] : []));
+
+  at('over-title').textContent = s.overDone ? 'Last over' : 'This over';
+  at('over-balls').replaceChildren(...s.over.map((ball) => {
+    const chip = document.createElement('li');
+    chip.textContent = ballText(ball);
+    if (ball.wicket) chip.className = 'out';
+    else if (ball.runs >= 4) chip.className = 'hit';
+    return chip;
+  }));
+  at('over-row').hidden = !s.bowlers.length;
+  // One line, so a long over never moves the buttons. Slide to the latest ball.
+  requestAnimationFrame(() => { at('over-balls').scrollLeft = at('over-balls').scrollWidth; });
 }
 
 function row(name, figures, facing = false) {

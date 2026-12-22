@@ -274,6 +274,7 @@
       <button id="follow-on" class="outline-button" type="button"></button>
       <button id="full-card" class="main-button" type="button">See full scorecard</button>
       <button id="undo" class="outline-button" type="button"></button>
+      <button id="open-live" class="outline-button" type="button"></button>
       <button id="open-end" class="text-button" type="button">Declare or end match</button>
     </main>
   </div>
@@ -322,6 +323,35 @@
     </main>
   </div>
 
+  <div id="watch" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="watch-title" tabindex="-1">Live score</h1>
+    </header>
+    <main>
+      <form id="watch-form" novalidate>
+        <label for="watch-code">Match code or link</label>
+        <input id="watch-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABC234">
+        <p id="watch-error" class="error" role="alert" hidden></p>
+        <button class="main-button">Watch</button>
+      </form>
+      <p id="watch-status" class="watch-status" role="status" hidden></p>
+      <div id="watch-match" hidden>
+        <p id="watch-teams"></p>
+        <h2 id="watch-summary"></h2>
+        <section class="board" aria-live="polite">
+          <p id="watch-board-team"></p>
+          <b id="watch-free-hit" class="free-hit" hidden>Free hit</b>
+          <strong id="watch-board-score"></strong>
+          <div><span id="watch-board-overs"></span><span id="watch-board-rate"></span><span id="watch-board-extras"></span></div>
+        </section>
+        <section class="figures"><div id="watch-batting"></div><div id="watch-bowling"></div></section>
+        <section id="watch-over-row" class="over-row"><h2 id="watch-over-title"></h2><ol id="watch-over-balls"></ol></section>
+        <div id="watch-innings"></div>
+      </div>
+    </main>
+  </div>
+
   <div id="teams" class="dashboard" hidden>
     <header>
       <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -359,6 +389,26 @@
     <button id="wagon-yes" class="main-button" type="button">Yes, turn it on</button>
     <button id="wagon-no" class="outline-button" type="button">No, start without it</button>
     <button id="wagon-cancel" class="text-button" type="button">Cancel</button>
+  </dialog>
+
+  <dialog id="live" class="sheet" aria-labelledby="live-title">
+    <h2 id="live-title">Live score</h2>
+    <div id="live-off">
+      <p>Let other phones follow this match. Anyone with the link or code can see the team names, player names, and score. Only you can change it.</p>
+      <button id="go-live" class="main-button" type="button"></button>
+    </div>
+    <div id="live-on">
+      <p id="live-state" role="status"></p>
+      <strong id="live-code" class="live-code"></strong>
+      <button id="live-again" class="main-button" type="button">Sign in with Google</button>
+      <button id="live-send" class="main-button" type="button">Share link and code</button>
+      <button id="live-copy" class="outline-button" type="button"></button>
+      <button id="live-stop" class="outline-button stop" type="button">Stop sharing</button>
+    </div>
+    <p id="live-error" class="error" role="alert" hidden></p>
+    <p id="live-user" class="note"></p>
+    <button id="live-sign-out" class="text-button" type="button">Sign out</button>
+    <button id="live-close" class="text-button" type="button">Close</button>
   </dialog>
 
   <dialog id="team-edit" class="sheet" aria-labelledby="team-title">
@@ -535,10 +585,13 @@
   <script src="calls.js"></script>
   <script src="setup.js"></script>
   <script src="teams.js"></script>
+  <script src="livedata.js"></script>
   <script src="scorer.js"></script>
   <script src="voice.js"></script>
   <script src="card.js"></script>
   <script src="matches.js"></script>
   <script src="wagon.js"></script>
+  <script src="live.js"></script>
+  <script src="watch.js"></script>
 </body>
 </html>

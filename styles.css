@@ -264,7 +264,7 @@ input::placeholder { color: var(--text); opacity: .6; }
 .facing span { font-weight: 700; }
 .facing small { padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: 13px; white-space: nowrap; }
 .over-row { display: flex; align-items: center; gap: 12px; }
-#score .over-row h2 { flex: none; margin: 0; font-size: 15px; }
+#score .over-row h2, #watch .over-row h2 { flex: none; margin: 0; font-size: 15px; }
 .over-row ol { flex: 1; min-height: 34px; display: flex; overflow-x: auto; scrollbar-width: none; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .over-row li { flex: none; min-width: 34px; height: 34px; padding: 0 6px; display: grid; place-items: center; border: 1px solid var(--field-border); border-radius: 99px; font-weight: 700; }
 .over-row .hit { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -301,6 +301,24 @@ select { width: 100%; height: 52px; padding: 0 12px; border: 1px solid var(--fie
 .recent b { font-size: 20px; }
 .recent .waiting b { font-size: 15px; font-weight: 500; }
 .recent small { font-size: 14px; font-weight: 500; }
+
+/* Live score */
+#live p { margin: 4px 0 0; overflow-wrap: anywhere; }
+#live .main-button { margin-top: 14px; }
+#live .outline-button { margin: 10px 0 0; }
+#live .stop { border-color: var(--wicket); }
+#live .text-button { display: block; margin-inline: auto; }
+#live .error { margin-top: 12px; }
+.live-code { display: block; margin-top: 8px; font-size: 40px; line-height: 1.2; font-weight: 800; letter-spacing: .12em; user-select: all; -webkit-user-select: all; }
+#watch-code { text-transform: uppercase; }
+#watch-code::placeholder { text-transform: none; }
+#watch-form .main-button { margin-top: 16px; }
+.watch-status { font-weight: 600; }
+#watch-form:not([hidden]) ~ .watch-status { margin-top: 20px; }
+.watch-status.on::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 99px; background: var(--wicket); }
+#watch-match { display: grid; grid-template-columns: minmax(0, 1fr); gap: 11px; margin-top: 10px; overflow-wrap: anywhere; }
+#watch-match > h2 { margin: -8px 0 0; font-size: 22px; line-height: 1.2; }
+#watch-innings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 8px; }
 
 /* Saved teams */
 .team-buttons { display: flex; flex-wrap: wrap; gap: 0 20px; }

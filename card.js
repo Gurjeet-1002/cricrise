@@ -28,13 +28,9 @@ function table(title, columns, rows) {
   return made;
 }
 
-function showCard() {
-  if (!match) return false;
-  $('card-teams').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
-  $('card-status').textContent = statusText(match);
-  const { winner, decision } = match.toss;
-  $('card-about').textContent = `${matchDate(match)}. ${match.teams[winner].name} won the toss and chose to ${decision}.`;
-  $('card-innings').replaceChildren(...scoreCard(match).map((n) => {
+// Both teams' batting and bowling, for the scorecard and the watch screen.
+function inningsSections(m) {
+  return scoreCard(m).map((n) => {
     const section = element('section', '', 'innings');
     const title = element('h2');
     title.append(element('span', [n.team, n.which].filter(Boolean).join(', ')), element('b', n.score));
@@ -58,7 +54,16 @@ function showCard() {
         n.bowlers.map((b) => ({ name: b.name, cells: [b.overs, b.maidens, b.runs, b.wickets, b.economy] }))));
     }
     return section;
-  }));
+  });
+}
+
+function showCard() {
+  if (!match) return false;
+  $('card-teams').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
+  $('card-status').textContent = statusText(match);
+  const { winner, decision } = match.toss;
+  $('card-about').textContent = `${matchDate(match)}. ${match.teams[winner].name} won the toss and chose to ${decision}.`;
+  $('card-innings').replaceChildren(...inningsSections(match));
   $('share').href = `https://wa.me/?text=${encodeURIComponent(shareText(match))}`;
   $('copy').textContent = 'Copy scorecard';
   $('open-details').textContent = match.wagon ? 'Wagon wheels and batter v bowler' : 'Batter v bowler';

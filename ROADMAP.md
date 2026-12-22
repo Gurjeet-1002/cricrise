@@ -51,8 +51,8 @@ Each rule can be switched on or off for a match.
 
 ## 2. Live score on other phones
 
-- Open a match with a link, QR code, or short match code
-- Viewers can watch but not change the score
+- Open a match with a link or short match code, to watch but not change the score (built, waiting for Firebase to be switched on)
+- QR code for the link
 - Fair play: undone and edited balls stay visible to viewers, the other team can flag a ball, and both teams confirm the final result
 - Change of scorer: pass scoring to another phone during a match
 - Logins and player profiles with career stats, awards, and badges

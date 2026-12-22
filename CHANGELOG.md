@@ -5,6 +5,7 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Live score on other phones: the scorer signs in with Google and shares a link or a 6-character code. Anyone with it can watch the score and scorecard change ball by ball, without signing in. It needs Google sign-in and the database rules switched on in Firebase first.
 - CricRise is online at https://gurjeet-1002.github.io/cricrise/, hosted free on GitHub Pages.
 - Saved teams: add, edit, and delete teams on the Teams screen, or save one while setting up a match. Choose a saved team to fill in its name and players.
 - Voice calls in Punjabi, Hindi, and English for every ball, the score after each over, and the result. The app asks at the start of a match, and the speaker button on the scoring screen changes the language or turns them off.

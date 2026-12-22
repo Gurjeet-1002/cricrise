@@ -35,11 +35,16 @@ function savedMatch(m, finished) {
 let deleting = null; // The match waiting for a yes or no.
 function askDelete(m) {
   deleting = m.id;
-  $('delete-text').textContent = `${matchName(m)}, ${matchDate(m)}. The score and scorecard will be gone for good.`;
+  $('delete-text').textContent = `${matchName(m)}, ${matchDate(m)}. The score and scorecard will be gone for good.${m.live ? ' It will also stop being shared live.' : ''}`;
   $('delete-match').showModal();
 }
 $('delete-no').addEventListener('click', () => $('delete-match').close());
-$('delete-yes').addEventListener('click', () => {
+$('delete-yes').addEventListener('click', async () => {
+  const shared = matches.find((m) => m.id === deleting && m.live);
+  if (shared && !(await removeLive(shared))) {
+    $('delete-text').textContent = "This match is being shared live, and it couldn't be taken offline. Check your internet and sign-in, then try again.";
+    return;
+  }
   matches = matches.filter((m) => m.id !== deleting);
   if (match?.id === deleting) match = null;
   saveMatches();

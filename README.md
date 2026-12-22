@@ -21,6 +21,12 @@ The first six steps are done. You can set up a white-ball or Test match and scor
 - [x] 5. Full scorecard, with WhatsApp sharing
 - [x] 6. Saved matches
 
+## Live score
+
+Scores are shared through a Firebase Realtime Database. The rules in [database.rules.json](database.rules.json) let anyone with a code watch, and only the account that shared a match change it. Editing that file doesn't change Firebase, so paste it into the Rules tab of the database.
+
+The Firebase settings in `live.js` are public by design. They are not passwords.
+
 ## Tests
 
 The match rules have automatic tests. Run them with `node --test`.

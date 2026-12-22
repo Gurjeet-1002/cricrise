@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "live": {
+      "$code": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.child('owner').val() === auth.uid) && (!newData.exists() || newData.child('owner').val() === auth.uid)",
+        ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}$/) && newData.hasChildren(['owner', 'info', 'updated'])",
+        "owner": { ".validate": "newData.isString()" },
+        "info": { ".validate": "newData.isString() && newData.val().length < 20000" },
+        "events": {
+          "$n": { ".validate": "$n.matches(/^[0-9]{1,4}$/) && newData.isString() && newData.val().length < 1000" }
+        },
+        "updated": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
