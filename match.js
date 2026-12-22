@@ -58,6 +58,33 @@ function sameNames(draft, t) {
   return [...groups.values()].filter((group) => group.players.length > 1);
 }
 
+// Saved teams: [{ name, players, numbers }], in alphabetical order. A name is used only once.
+function readTeams(json) {
+  let list;
+  try { list = JSON.parse(json); } catch { return []; }
+  if (!Array.isArray(list)) return [];
+  const text = (value, length) => (typeof value === 'string' ? value.slice(0, length) : '');
+  return list.filter((team) => team && text(team.name, 20).trim()).map((team) => ({
+    name: tidy(text(team.name, 20)),
+    players: Array.from({ length: MAX_PLAYERS }, (_, p) => text(team.players?.[p], 20)),
+    numbers: Array.from({ length: MAX_PLAYERS }, (_, p) => text(team.numbers?.[p], 3)),
+  }));
+}
+const sameTeam = (a, b) => tidy(a).toLowerCase() === tidy(b).toLowerCase();
+const findTeam = (teams, name) => teams.find((team) => sameTeam(team.name, name)) || null;
+
+// Adds a team, or replaces the one with the same name. oldName is for a team being renamed.
+function putTeam(teams, team, oldName = team.name) {
+  const saved = { name: tidy(team.name), players: team.players.map(tidy), numbers: team.numbers.map((n) => n.trim()) };
+  return [...teams.filter((other) => !sameTeam(other.name, saved.name) && !sameTeam(other.name, oldName)), saved]
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+const isSaved = (teams, team) => {
+  const saved = findTeam(teams, team.name);
+  return Boolean(saved) && JSON.stringify(putTeam([], team)[0]) === JSON.stringify(putTeam([], saved)[0]);
+};
+const namedPlayers = (team) => team.players.filter((name) => name.trim()).length;
+
 // Returns { errors } when something needs fixing, or { match } when it's ready.
 function checkDraft(draft) {
   const errors = {};
@@ -120,4 +147,4 @@ function listPlayers(draft, t) {
 const flipCoin = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'heads' : 'tails');
 const coinWinner = (caller, call, side) => (call === side ? caller : 1 - caller);
 
-if (typeof module !== 'undefined') module.exports = { newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner };
+if (typeof module !== 'undefined') module.exports = { readTeams, putTeam, findTeam, isSaved, namedPlayers, newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner };

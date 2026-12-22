@@ -100,8 +100,16 @@
           <legend>Teams</legend>
           <label for="team0">First team</label>
           <input id="team0" data-team="0" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Team A">
+          <div class="team-buttons">
+            <button id="choose-team0" type="button">Choose saved team</button>
+            <button id="save-team0" type="button"></button>
+          </div>
           <label for="team1">Second team</label>
           <input id="team1" data-team="1" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Team B">
+          <div class="team-buttons">
+            <button id="choose-team1" type="button">Choose saved team</button>
+            <button id="save-team1" type="button"></button>
+          </div>
           <p id="error-teams" class="error" tabindex="-1" role="alert" hidden></p>
         </fieldset>
         <fieldset>
@@ -314,6 +322,19 @@
     </main>
   </div>
 
+  <div id="teams" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="teams-title" tabindex="-1">Teams</h1>
+    </header>
+    <main>
+      <p id="teams-warning" class="error" role="alert" hidden>This browser can't save teams.</p>
+      <button id="add-team" class="main-button" type="button">Add a team</button>
+      <p id="no-teams" class="empty">No saved teams yet. Add your regular team once, then choose it when you set up a match.</p>
+      <div id="team-list" class="pick-list"></div>
+    </main>
+  </div>
+
   <div id="matches" class="dashboard" hidden>
     <header>
       <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
@@ -338,6 +359,27 @@
     <button id="wagon-yes" class="main-button" type="button">Yes, turn it on</button>
     <button id="wagon-no" class="outline-button" type="button">No, start without it</button>
     <button id="wagon-cancel" class="text-button" type="button">Cancel</button>
+  </dialog>
+
+  <dialog id="team-edit" class="sheet" aria-labelledby="team-title">
+    <h2 id="team-title"></h2>
+    <form id="team-form" novalidate>
+      <label for="team-name">Team name</label>
+      <input id="team-name" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+      <p id="team-error" class="error" role="alert" hidden></p>
+      <p>Players and shirt numbers</p>
+      <div id="team-players" class="team-players"></div>
+      <button class="main-button">Save team</button>
+      <button id="team-delete" class="outline-button" type="button"></button>
+      <button id="team-close" class="text-button" type="button">Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="choose-team" class="sheet" aria-labelledby="choose-title">
+    <h2 id="choose-title"></h2>
+    <p id="choose-none">Your only saved team is already playing. Add another from Teams on the dashboard.</p>
+    <div id="choose-list" class="pick-list"></div>
+    <button id="choose-close" class="text-button" type="button">Cancel</button>
   </dialog>
 
   <dialog id="voice" class="sheet" aria-labelledby="voice-title">
@@ -492,6 +534,7 @@
   <script src="score.js"></script>
   <script src="calls.js"></script>
   <script src="setup.js"></script>
+  <script src="teams.js"></script>
   <script src="scorer.js"></script>
   <script src="voice.js"></script>
   <script src="card.js"></script>

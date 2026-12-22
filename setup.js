@@ -37,6 +37,7 @@ function refresh() {
   $('custom-overs-row').hidden = draft.overs !== 'custom';
   $('decision').hidden = draft.tossWinner === null;
   if (draft.tossWinner !== null) $('decision-title').textContent = `${teamName(draft, draft.tossWinner)} chose to`;
+  if (typeof showTeamButtons === 'function') showTeamButtons(); // teams.js loads after this file.
   $('clear').textContent = cleared ? 'Undo clear' : 'Clear all';
 }
 

@@ -20,7 +20,7 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 - Resume a match from the same ball if the app closes or the phone dies
 - Toss coin (done)
 - Match type: white ball or Test, with two innings each in a Test (done)
-- Saved teams, so regular players don't have to be typed again
+- Saved teams, so regular players don't have to be typed again (done)
 - Day and night modes, then custom color themes
 
 ### Gully rules
