@@ -3,10 +3,20 @@ const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 11;
 const MAX_OVERS = 50;
 
+// Choices with a fixed set of answers. The first answer is the default.
+const CHOICES = {
+  type: ['white', 'test'],
+  wideRuns: ['1', '0', '2'],
+  wideAgain: ['yes', 'no'],
+  noBallRuns: ['1', '0', '2'],
+  noBallAgain: ['yes', 'no'],
+};
+
 function newDraft() {
   const blank = () => Array(MAX_PLAYERS).fill('');
   const team = () => ({ name: '', players: blank(), numbers: blank() });
-  return { teams: [team(), team()], size: MAX_PLAYERS, overs: '10', customOvers: '', tossWinner: null, decision: null };
+  const choices = Object.fromEntries(Object.entries(CHOICES).map(([key, answers]) => [key, answers[0]]));
+  return { ...choices, teams: [team(), team()], size: MAX_PLAYERS, overs: '10', customOvers: '', tossWinner: null, decision: null };
 }
 
 // Rebuilds a saved draft, dropping anything damaged or out of range.
@@ -24,6 +34,7 @@ function readDraft(json) {
   if (Number.isInteger(saved.size) && saved.size >= MIN_PLAYERS && saved.size <= MAX_PLAYERS) draft.size = saved.size;
   if (['5', '10', '20', 'custom'].includes(saved.overs)) draft.overs = saved.overs;
   draft.customOvers = text(saved.customOvers);
+  for (const [key, answers] of Object.entries(CHOICES)) if (answers.includes(saved[key])) draft[key] = saved[key];
   if (saved.tossWinner === 0 || saved.tossWinner === 1) draft.tossWinner = saved.tossWinner;
   if (saved.decision === 'bat' || saved.decision === 'bowl') draft.decision = saved.decision;
   return draft;
@@ -64,8 +75,9 @@ function checkDraft(draft) {
   }
 
   const typed = draft.overs === 'custom' ? draft.customOvers.trim() : draft.overs;
+  const test = draft.type === 'test';
   const overs = /^\d+$/.test(typed) ? Number(typed) : 0;
-  if (overs < 1 || overs > MAX_OVERS) errors.overs = `Enter a whole number of overs from 1 to ${MAX_OVERS}.`;
+  if (!test && (overs < 1 || overs > MAX_OVERS)) errors.overs = `Enter a whole number of overs from 1 to ${MAX_OVERS}.`;
 
   if (draft.tossWinner === null) errors.toss = 'Choose who won the toss.';
   else if (!draft.decision) errors.toss = `Choose whether ${names[draft.tossWinner]} will bat or bowl.`;
@@ -73,7 +85,13 @@ function checkDraft(draft) {
   if (Object.keys(errors).length) return { errors };
   return {
     match: {
-      overs,
+      type: draft.type,
+      innings: test ? 2 : 1, // For each team.
+      overs: test ? null : overs, // For each innings. A Test has no limit.
+      extras: {
+        wide: { runs: Number(draft.wideRuns), again: draft.wideAgain === 'yes' },
+        noBall: { runs: Number(draft.noBallRuns), again: draft.noBallAgain === 'yes' },
+      },
       teams: names.map((name, t) => ({ name, players: listPlayers(draft, t) })),
       toss: { winner: draft.tossWinner, decision: draft.decision },
       battingFirst: draft.decision === 'bat' ? draft.tossWinner : 1 - draft.tossWinner,

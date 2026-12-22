@@ -5,6 +5,8 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- Match type: white ball (limited overs, one innings each) or Test (two innings each, no over limit).
+- Wide and no-ball rules: the teams choose 0, 1, or 2 runs for each, and whether the ball is bowled again.
 - Players who share a name: teammates each get a number, with the reason explained, and opponents get their team name added automatically, like "Aman (Tigers)".
 - Coin toss sound: the coin rings when it's flipped and at each bounce, and the app says who won. A sound button turns both off, and the app remembers the choice.
 - Coin toss: one team calls, a 3D coin flips, and the winner is filled in for you. You can still enter a real toss by hand.

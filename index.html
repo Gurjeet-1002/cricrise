@@ -104,6 +104,13 @@
           <p id="error-teams" class="error" tabindex="-1" role="alert" hidden></p>
         </fieldset>
         <fieldset>
+          <legend>Match type</legend>
+          <div class="choices two">
+            <label><input type="radio" name="type" value="white"><span><b>White ball</b><small>Limited overs, one innings each</small></span></label>
+            <label><input type="radio" name="type" value="test"><span><b>Test</b><small>Two innings each, no over limit</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset id="overs">
           <legend>Overs each</legend>
           <div class="choices four">
             <label><input type="radio" name="overs" value="5"><span>5</span></label>
@@ -139,6 +146,36 @@
           </details>
         </fieldset>
         <fieldset>
+          <legend>Wides and no-balls</legend>
+          <details class="players">
+            <summary><span id="extras-summary"></span><small>Change</small></summary>
+            <div class="rules">
+              <p id="wide-runs-title">Runs for a wide</p>
+              <div class="choices three" role="radiogroup" aria-labelledby="wide-runs-title">
+                <label><input type="radio" name="wideRuns" value="0"><span>0</span></label>
+                <label><input type="radio" name="wideRuns" value="1"><span>1</span></label>
+                <label><input type="radio" name="wideRuns" value="2"><span>2</span></label>
+              </div>
+              <p id="wide-again-title">Bowl the ball again after a wide?</p>
+              <div class="choices two" role="radiogroup" aria-labelledby="wide-again-title">
+                <label><input type="radio" name="wideAgain" value="yes"><span>Yes</span></label>
+                <label><input type="radio" name="wideAgain" value="no"><span>No</span></label>
+              </div>
+              <p id="noBall-runs-title">Runs for a no-ball</p>
+              <div class="choices three" role="radiogroup" aria-labelledby="noBall-runs-title">
+                <label><input type="radio" name="noBallRuns" value="0"><span>0</span></label>
+                <label><input type="radio" name="noBallRuns" value="1"><span>1</span></label>
+                <label><input type="radio" name="noBallRuns" value="2"><span>2</span></label>
+              </div>
+              <p id="noBall-again-title">Bowl the ball again after a no-ball?</p>
+              <div class="choices two" role="radiogroup" aria-labelledby="noBall-again-title">
+                <label><input type="radio" name="noBallAgain" value="yes"><span>Yes</span></label>
+                <label><input type="radio" name="noBallAgain" value="no"><span>No</span></label>
+              </div>
+            </div>
+          </details>
+        </fieldset>
+        <fieldset>
           <legend>Who won the toss?</legend>
           <button id="open-coin" class="outline-button" type="button">Flip a coin</button>
           <div class="choices two">
@@ -170,6 +207,7 @@
         <h2 id="ready-first"></h2>
         <p id="ready-toss"></p>
         <p id="ready-format"></p>
+        <p id="ready-extras"></p>
       </section>
       <div class="line-ups">
         <section><h2 id="ready-name0"></h2><ol id="ready-list0"></ol></section>

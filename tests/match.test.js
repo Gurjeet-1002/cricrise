@@ -89,11 +89,25 @@ test('custom overs must be a whole number from 1 to 50', () => {
   assert.equal(overs(' 50 ').match.overs, 50);
 });
 
+test('white ball has one innings each, and a Test has two with no over limit', () => {
+  const white = checkDraft(ready({ overs: '20' })).match;
+  assert.deepEqual([white.type, white.innings, white.overs], ['white', 1, 20]);
+  const long = checkDraft(ready({ type: 'test', overs: 'custom', customOvers: '' })).match;
+  assert.deepEqual([long.type, long.innings, long.overs], ['test', 2, null]);
+});
+
+test('the teams decide what a wide and a no-ball are worth', () => {
+  const standard = { runs: 1, again: true };
+  assert.deepEqual(checkDraft(ready()).match.extras, { wide: standard, noBall: standard });
+  const { extras } = checkDraft(ready({ wideRuns: '0', noBallRuns: '2', noBallAgain: 'no' })).match;
+  assert.deepEqual(extras, { wide: { runs: 0, again: true }, noBall: { runs: 2, again: false } });
+});
+
 test('a saved draft comes back, and a damaged one is safe', () => {
-  const draft = ready({ size: 7, overs: 'custom', customOvers: '8' });
+  const draft = ready({ size: 7, overs: 'custom', customOvers: '8', type: 'test', wideRuns: '2', noBallAgain: 'no' });
   draft.teams[0].name = 'Tigers';
   assert.deepEqual(readDraft(JSON.stringify(draft)), draft);
-  for (const bad of [null, '', '{', 'null', '5', '{"teams":7,"size":99,"overs":3,"tossWinner":"x"}']) {
+  for (const bad of [null, '', '{', 'null', '5', '{"teams":7,"size":99,"overs":3,"tossWinner":"x","type":"x","wideRuns":9}']) {
     assert.deepEqual(readDraft(bad), newDraft());
   }
 });

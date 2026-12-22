@@ -19,6 +19,7 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 - The six steps in [README.md](README.md): match setup, ball-by-ball scoring, extras and undo, second innings, scorecard, and saved matches
 - Resume a match from the same ball if the app closes or the phone dies
 - Toss coin (done)
+- Match type: white ball or Test, with two innings each in a Test (the choice is done; scoring for both comes with steps 2 to 4)
 - Saved teams, so regular players don't have to be typed again
 - Day and night modes, then custom color themes
 
@@ -27,7 +28,7 @@ Each rule can be switched on or off for a match.
 - Last man batting
 - One-tip-one-hand catches
 - No LBW
-- Wides and no-balls: 1 run, 2 runs, or no extra ball
+- Wides and no-balls: 0, 1, or 2 runs, bowled again or not (the choice is done)
 
 ### During the match
 - Add a late player, correct a name, swap the strike, or change the bowler
@@ -79,7 +80,6 @@ Each rule can be switched on or off for a match.
 - Ground booking
 - Umpire and scorer profiles
 - Splitting match fees between players
-- Test-style matches with two innings per team
 
 ## Not planned
 

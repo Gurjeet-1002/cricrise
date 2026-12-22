@@ -9,6 +9,8 @@ for (const t of [0, 1]) {
     + `<input id="number-${t}-${p}" data-team="${t}" data-number="${p}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next" placeholder="No." aria-label="Number for player ${p + 1}" hidden></div>`).join('');
 }
 
+const runs = (n) => `${n} ${Number(n) === 1 ? 'run' : 'runs'}`;
+
 // Labels and counts that depend on other fields.
 function refresh() {
   $('size').textContent = draft.size;
@@ -30,6 +32,8 @@ function refresh() {
       `${teamName(draft, t)} has ${players.length} players called ${name}.`).join(' ')
       + ' Give each one a number, like their shirt number, so their runs and wickets don\'t get mixed up.';
   }
+  $('overs').hidden = draft.type === 'test';
+  $('extras-summary').textContent = `Wide: ${runs(draft.wideRuns)}\nNo-ball: ${runs(draft.noBallRuns)}`;
   $('custom-overs-row').hidden = draft.overs !== 'custom';
   $('decision').hidden = draft.tossWinner === null;
   if (draft.tossWinner !== null) $('decision-title').textContent = `${teamName(draft, draft.tossWinner)} chose to`;
@@ -81,6 +85,9 @@ form.addEventListener('input', ({ target }) => {
   } else if (target.id === 'custom-overs') {
     draft.customOvers = target.value;
     clearError('overs');
+  } else if (target.name in CHOICES) {
+    draft[target.name] = target.value;
+    if (target.name === 'type') clearError('overs');
   } else if (target.name === 'tossWinner') {
     draft.tossWinner = Number(target.value);
     clearError('toss');
@@ -265,7 +272,10 @@ function showReady() {
   $('ready-teams').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
   $('ready-first').textContent = `${batting.name} will bat first`;
   $('ready-toss').textContent = `${match.teams[match.toss.winner].name} won the toss and chose to ${match.toss.decision}.`;
-  $('ready-format').textContent = `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each, ${draft.size} players a side`;
+  const length = match.type === 'test' ? 'Test match, two innings each' : `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each`;
+  $('ready-format').textContent = `${length}, ${draft.size} players a side`;
+  const rule = ({ runs: n, again }) => `${runs(n)}, ${again ? 'bowled again' : 'not bowled again'}`;
+  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}`;
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
     $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {
