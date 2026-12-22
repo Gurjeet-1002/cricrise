@@ -25,9 +25,9 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 
 ### Gully rules
 Each rule can be switched on or off for a match.
-- Last man batting
-- One-tip-one-hand catches
-- No LBW
+- Last man batting (done)
+- One-tip-one-hand catches (done)
+- No LBW (done)
 - Wides and no-balls: 0, 1, or 2 runs, bowled again or not, with an optional free hit (done)
 
 ### During the match

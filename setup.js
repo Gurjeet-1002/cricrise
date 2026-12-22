@@ -11,6 +11,10 @@ for (const t of [0, 1]) {
 
 const runs = (n) => `${n} ${Number(n) === 1 ? 'run' : 'runs'}`;
 
+// The gully rules in use, for match setup and the summary.
+const gullyText = ({ lastMan, oneTip, lbw }) =>
+  [lastMan && 'Last man batting', oneTip && 'One tip, one hand', !lbw && 'No LBW'].filter(Boolean).join('\n');
+
 // Labels and counts that depend on other fields.
 function refresh() {
   $('size').textContent = draft.size;
@@ -34,6 +38,7 @@ function refresh() {
   }
   $('overs').hidden = $('free-hit-rule').hidden = draft.type === 'test';
   $('extras-summary').textContent = `Wide: ${runs(draft.wideRuns)}\nNo-ball: ${runs(draft.noBallRuns)}`;
+  $('gully-summary').textContent = gullyText({ lastMan: draft.lastMan === 'yes', oneTip: draft.oneTip === 'yes', lbw: draft.lbw === 'yes' }) || 'None';
   $('custom-overs-row').hidden = draft.overs !== 'custom';
   $('decision').hidden = draft.tossWinner === null;
   if (draft.tossWinner !== null) $('decision-title').textContent = `${teamName(draft, draft.tossWinner)} chose to`;
@@ -277,6 +282,8 @@ function showReady() {
   $('ready-format').textContent = `${length}, ${draft.size} players a side`;
   const rule = ({ runs: n, again }) => `${runs(n)}, ${again ? 'bowled again' : 'not bowled again'}`;
   $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}`;
+  $('ready-rules').textContent = gullyText(match.rules);
+  $('ready-rules').hidden = !gullyText(match.rules);
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
     $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {

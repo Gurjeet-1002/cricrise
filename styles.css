@@ -154,8 +154,8 @@ input::placeholder { color: var(--text); opacity: .6; }
 .three { grid-template-columns: repeat(3, 1fr); }
 .choices b, .choices small { display: block; }
 .choices small { margin-top: 2px; font-size: 14px; font-weight: 500; line-height: 1.3; }
-#extras-summary, #ready-extras, #innings-text { white-space: pre-line; }
-#ready-extras { margin-top: 8px; }
+#extras-summary, #gully-summary, #ready-extras, #ready-rules, #innings-text { white-space: pre-line; }
+#ready-extras, #ready-rules { margin-top: 8px; }
 .rules { padding: 0 14px 14px; }
 .rules p { margin: 12px 0 6px; font-weight: 600; }
 .choices label { position: relative; cursor: pointer; }
@@ -334,6 +334,8 @@ select { width: 100%; height: 52px; padding: 0 12px; border: 1px solid var(--fie
 #team-close, #names-close { display: block; margin-inline: auto; }
 .team-players { display: grid; gap: 8px; }
 .team-players .player-row input:last-child { border-width: 1px; border-color: var(--field-border); }
+
+.rules .rule-note { margin: -4px 0 8px; font-size: 14px; font-weight: 400; }
 
 /* Voice calls */
 .voice-choices { display: grid; gap: 8px; margin: 14px 0 6px; }

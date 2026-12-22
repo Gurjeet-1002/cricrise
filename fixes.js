@@ -10,7 +10,7 @@ $('open-fixes').addEventListener('click', () => {
   if (!s.done && s.bowler !== null && freeBowlers(s).length) {
     options.push({ name: 'Change the bowler', note: `${player(s.bowling, s.bowler)} is bowling now`, choose: changeBowler });
   }
-  if (batters) options.push({ name: 'Batter retires', note: 'Hurt, or out', choose: retireBatter });
+  if (batters || (s.alone && !s.done)) options.push({ name: 'Batter retires', note: 'Hurt, or out', choose: retireBatter });
   if (!result) options.push({ name: 'Add a late player', note: 'They can bat, bowl, and field from now on', choose: () => pickTeam('Who do they play for?', addPlayer) });
   options.push({ name: 'Correct names', note: 'Teams and players. The score stays the same', choose: () => pickTeam('Which team?', editNames) });
   pickFrom('Fix something', options);
@@ -39,7 +39,7 @@ function changeBowler() {
 
 function retireBatter() {
   const { current: s } = scoreMatch(match);
-  pickFrom('Who is retiring?', [s.striker, s.nonStriker].map((p) => {
+  pickFrom('Who is retiring?', [s.striker, s.nonStriker].filter((p) => p !== null).map((p) => {
     const b = s.batters.find((x) => x.player === p);
     const name = player(s.batting, p);
     const retire = (out) => addEvent({ type: 'retire', player: p, out });

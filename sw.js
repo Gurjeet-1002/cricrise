@@ -28,7 +28,7 @@ const FILES = [
   'wagon.js',
   'watch.js',
 ];
-const VERSION = 'c1b79f29ada6';
+const VERSION = 'daad4b3d7e57';
 
 const APP = `cricrise-app-${VERSION}`;
 const LIBRARY = 'cricrise-firebase'; // Its addresses include a version, so a saved copy never goes stale.

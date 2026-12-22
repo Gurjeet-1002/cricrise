@@ -2,10 +2,15 @@
 
 Every change to the app is listed here, newest first.
 
+## 2026-12-23
+
+### Added
+- Gully rules, each switched on or off in match setup: last man batting, one-tip-one-hand catches, and no LBW.
+- Fix something, on the scoring screen: swap the strike, change or correct the bowler, retire a batter hurt or out, add a late player, and correct team and player names. Undo works on everything except names, which can be corrected again.
+
 ## 2026-12-22
 
 ### Added
-- Fix something, on the scoring screen: swap the strike, change or correct the bowler, retire a batter hurt or out, add a late player, and correct team and player names. Undo works on everything except names, which can be corrected again.
 - Offline support: after one visit with internet, CricRise opens and scores without it. New versions download in the background and show the next time the app opens.
 - Live score on other phones: the scorer signs in with Google and shares a link or a 6-character code. Anyone with it can watch the score and scorecard change ball by ball, without signing in. It needs Google sign-in and the database rules switched on in Firebase first.
 - CricRise is online at https://gurjeet-1002.github.io/cricrise/, hosted free on GitHub Pages.

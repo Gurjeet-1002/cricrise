@@ -193,6 +193,32 @@
           </details>
         </fieldset>
         <fieldset>
+          <legend>Gully rules</legend>
+          <details class="players">
+            <summary><span id="gully-summary"></span><small>Change</small></summary>
+            <div class="rules">
+              <p id="lastMan-title">Last man batting?</p>
+              <p class="rule-note">The last batter carries on alone and faces every ball.</p>
+              <div class="choices two" role="radiogroup" aria-labelledby="lastMan-title">
+                <label><input type="radio" name="lastMan" value="yes"><span>Yes</span></label>
+                <label><input type="radio" name="lastMan" value="no"><span>No</span></label>
+              </div>
+              <p id="oneTip-title">One tip, one hand catches?</p>
+              <p class="rule-note">Out if a fielder catches the ball in one hand after one bounce.</p>
+              <div class="choices two" role="radiogroup" aria-labelledby="oneTip-title">
+                <label><input type="radio" name="oneTip" value="yes"><span>Yes</span></label>
+                <label><input type="radio" name="oneTip" value="no"><span>No</span></label>
+              </div>
+              <p id="lbw-title">Can batters be out LBW?</p>
+              <p class="rule-note">Many gully matches have no umpire, so they play without it.</p>
+              <div class="choices two" role="radiogroup" aria-labelledby="lbw-title">
+                <label><input type="radio" name="lbw" value="yes"><span>Yes</span></label>
+                <label><input type="radio" name="lbw" value="no"><span>No</span></label>
+              </div>
+            </div>
+          </details>
+        </fieldset>
+        <fieldset>
           <legend>Who won the toss?</legend>
           <button id="open-coin" class="outline-button" type="button">Flip a coin</button>
           <div class="choices two">
@@ -225,6 +251,7 @@
         <p id="ready-toss"></p>
         <p id="ready-format"></p>
         <p id="ready-extras"></p>
+        <p id="ready-rules"></p>
       </section>
       <div class="line-ups">
         <section><h2 id="ready-name0"></h2><ol id="ready-list0"></ol></section>
@@ -495,12 +522,14 @@
     <h2 id="wicket-title">How did they get out?</h2>
     <p id="wicket-note" hidden></p>
     <form id="wicket-form" novalidate>
-      <div class="choices two"><label><input type="radio" name="how" value="bowled"><span>Bowled</span></label><label><input type="radio" name="how" value="caught"><span>Caught</span></label><label><input type="radio" name="how" value="runout"><span>Run out</span></label><label><input type="radio" name="how" value="lbw"><span>LBW</span></label><label><input type="radio" name="how" value="stumped"><span>Stumped</span></label><label><input type="radio" name="how" value="hitwicket"><span>Hit wicket</span></label></div>
+      <div class="choices two"><label><input type="radio" name="how" value="bowled"><span>Bowled</span></label><label><input type="radio" name="how" value="caught"><span>Caught</span></label><label><input type="radio" name="how" value="onetip"><span>One tip, one hand</span></label><label><input type="radio" name="how" value="runout"><span>Run out</span></label><label><input type="radio" name="how" value="lbw"><span>LBW</span></label><label><input type="radio" name="how" value="stumped"><span>Stumped</span></label><label><input type="radio" name="how" value="hitwicket"><span>Hit wicket</span></label></div>
       <div id="runout-rows" hidden>
-        <p>Who was run out?</p>
-        <div class="choices two">
-          <label><input type="radio" name="out" value="0"><span id="out-striker"></span></label>
-          <label><input type="radio" name="out" value="1"><span id="out-other"></span></label>
+        <div id="out-row">
+          <p>Who was run out?</p>
+          <div class="choices two">
+            <label><input type="radio" name="out" value="0"><span id="out-striker"></span></label>
+            <label><input type="radio" name="out" value="1"><span id="out-other"></span></label>
+          </div>
         </div>
         <p id="ran-title"></p>
         <div class="choices four">

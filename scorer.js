@@ -108,7 +108,7 @@ function showBoard(m, prefix = '') {
   at('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
   if (test && !result && innings.length > 1) {
     const { lead } = score;
-    if (chasing) at('board-extras').textContent = `${count(s.size - 1 - s.wickets, 'wicket')} left`;
+    if (chasing) at('board-extras').textContent = `${count(wicketsLeft(s), 'wicket')} left`;
     at('board-rate').textContent = chasing ? `Need ${target - s.runs} to win`
       : lead ? `${lead > 0 ? 'Lead' : 'Trail'} by ${Math.abs(lead)}` : 'Scores level';
   }
@@ -118,7 +118,7 @@ function showBoard(m, prefix = '') {
     s.batters.findIndex((x) => x.player === a) - s.batters.findIndex((x) => x.player === b));
   at('batting').replaceChildren(...rows.map((p) => {
     const b = s.batters.find((x) => x.player === p);
-    return row(m.teams[s.batting].players[p].label, `${b.runs} (${b.balls})`, p === s.striker && !s.done);
+    return row(m.teams[s.batting].players[p].label, `${b.runs} (${b.balls})`, p === s.striker && !s.done, s.alone ? 'batting alone' : 'on strike');
   }));
   const bowler = s.bowlers.find((b) => b.player === (s.bowler ?? s.lastBowler));
   at('bowling').replaceChildren(...(bowler
@@ -137,14 +137,14 @@ function showBoard(m, prefix = '') {
   requestAnimationFrame(() => { at('over-balls').scrollLeft = at('over-balls').scrollWidth; });
 }
 
-function row(name, figures, facing = false) {
+function row(name, figures, facing = false, badge = 'on strike') {
   const line = document.createElement('div');
   line.className = facing ? 'facing' : '';
   const label = document.createElement('span');
   label.textContent = name;
   if (facing) {
     const note = document.createElement('small');
-    note.textContent = 'on strike';
+    note.textContent = badge;
     label.append(' ', note);
   }
   const value = document.createElement('b');
@@ -177,7 +177,7 @@ function undoName(event) {
   if (event.type === 'swap') return 'change of strike';
   if (event.type === 'retire') return 'retirement';
   if (event.type === 'join') return 'late player';
-  if (event.type === 'close') return 'end of innings';
+  if (event.type === 'close') return inningsNow().alone ? 'last man batting' : 'end of innings';
   if (event.type === 'bowler' && event.fix) return 'correction of bowler';
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
@@ -204,7 +204,13 @@ function askNext() {
     choose: () => addEvent({ type: s.need, player: p }),
   }));
   if (batting && !yetToBat(s).length) {
-    options.push({ name: 'Nobody can bat', note: 'Ends the innings', choose: () => addEvent({ type: 'close' }) });
+    const last = s.striker ?? s.nonStriker;
+    const alone = s.lastMan && last !== null;
+    options.push({
+      name: alone ? 'Nobody else can bat' : 'Nobody can bat',
+      note: alone ? `${player(s.batting, last)} bats alone` : 'Ends the innings',
+      choose: () => addEvent({ type: 'close' }),
+    });
   }
   pickFrom(question(s).title, options);
 }
@@ -340,7 +346,9 @@ function openWicket(type) {
   wicketForm.elements.out[0].value = s.striker;
   wicketForm.elements.out[1].value = s.nonStriker;
   $('out-striker').textContent = player(s.batting, s.striker);
-  $('out-other').textContent = player(s.batting, s.nonStriker);
+  $('out-row').hidden = s.alone;
+  wicketForm.elements.out[0].checked = s.alone;
+  if (!s.alone) $('out-other').textContent = player(s.batting, s.nonStriker);
   $('fielder').replaceChildren(new Option('Not sure', ''), ...match.teams[s.bowling].players.map((p, i) => new Option(p.label, i)));
   showWicketForm();
   $('wicket').showModal();
@@ -356,7 +364,7 @@ function showWicketForm() {
   $('runout-rows').hidden = !runout;
   const out = answer('out');
   $('facing-row').hidden = !out || lastWicket(s, match, extraType);
-  if (out) $('facing-stayed').textContent = player(s.batting, Number(out) === s.striker ? s.nonStriker : s.striker);
+  if (out && !s.alone) $('facing-stayed').textContent = player(s.batting, Number(out) === s.striker ? s.nonStriker : s.striker);
   $('wicket-error').hidden = true;
 }
 wicketForm.addEventListener('change', showWicketForm);

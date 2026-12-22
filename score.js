@@ -6,6 +6,7 @@
 const WICKETS = {
   bowled: { name: 'Bowled', bowler: true },
   caught: { name: 'Caught', bowler: true, fielder: 'Who took the catch?' },
+  onetip: { name: 'One tip, one hand', bowler: true, fielder: 'Who took the catch?' }, // Gully rule.
   lbw: { name: 'LBW', bowler: true },
   runout: { name: 'Run out', bowler: false, fielder: 'Who made the run out?' },
   stumped: { name: 'Stumped', bowler: true, fielder: 'Who made the stumping?' },
@@ -55,7 +56,7 @@ function decide(match, { innings, current: s, lead, chasing }) {
     return isTest(match) && innings.length === 3 && lead < 0 ? { winner: s.bowling, by: 'innings', margin: -lead, ballsLeft: 0 } : null;
   }
   if (lead > 0) {
-    const margin = s.size - 1 - s.wickets;
+    const margin = wicketsLeft(s);
     return { winner: s.batting, by: 'wicket', margin, ballsLeft: match.overs ? match.overs * 6 - s.balls : 0 };
   }
   if (lead === 0) return { winner: null, by: 'tie', margin: 0, ballsLeft: 0 };
@@ -88,10 +89,15 @@ function fixBowlers(events) {
   return list;
 }
 
+// Wickets that end the innings. With last man batting, the last batter carries on alone.
+const wicketsLeft = (s) => s.size - (s.lastMan ? 0 : 1) - s.wickets;
+
 function scoreInnings(match, events = match.events, batting = match.battingFirst, target = null, sizes = startSizes(match)) {
   const s = {
     batting, bowling: 1 - batting, target,
     size: sizes[batting], bowlingSize: sizes[1 - batting], // Players in each team during this innings.
+    rules: match.rules || {}, // Gully rules: { lastMan, oneTip, lbw }
+    lastMan: Boolean(match.rules?.lastMan), alone: false, // Is the last batter in alone?
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
     resting: [], // Everyone who bowled in the last over.
@@ -111,17 +117,29 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
     else if (event.type === 'draw') s.done ??= 'drawn';
     else if (event.type === 'swap') changeEnds(s);
     else if (event.type === 'retire') batterRetires(s, event);
-    else if (event.type === 'close') s.done = 'closed'; // Nobody is left who can bat.
+    else if (event.type === 'close') { // Nobody else can bat.
+      if (s.lastMan && (s.striker ?? s.nonStriker) !== null) s.alone = true;
+      else s.done = 'closed';
+    }
     else if (event.type === 'join') {
       sizes[event.team]++;
       if (!s.done) [s.size, s.bowlingSize] = [sizes[batting], sizes[1 - batting]];
     } else if (event.type === 'ball') ballBowled(s, event, match);
+    settleLastMan(s);
   }
   if (!s.done) {
-    if (s.striker === null || s.nonStriker === null) s.need = 'batter';
+    if (s.striker === null || (s.nonStriker === null && !s.alone)) s.need = 'batter';
     else if (s.bowler === null) s.need = 'bowler';
   }
   return s;
+}
+
+// Works out if the last batter is alone. Alone, they face every ball.
+function settleLastMan(s) {
+  if (!s.lastMan) return;
+  if (yetToBat(s).length) s.alone = false; // A late player has joined.
+  else if ((s.striker === null) !== (s.nonStriker === null) && !waitingBatters(s).length) s.alone = true;
+  if (s.alone && s.striker === null) changeEnds(s);
 }
 
 function batterIn(s, player) {
@@ -142,7 +160,8 @@ function batterRetires(s, { player, out }) {
   } else batter.hurt = true;
   if (s.striker === player) s.striker = null;
   else s.nonStriker = null;
-  if (s.wickets === s.size - 1) s.done = 'all out';
+  if (!wicketsLeft(s) || (out && s.alone)) s.done = 'all out';
+  s.alone = false;
 }
 
 function bowlerOn(s, player) {
@@ -222,7 +241,7 @@ function ballBowled(s, ball, match) {
   else if (type !== 'wide') s.freeHit = false; // A wide doesn't use up a free hit.
 
   if (s.target !== null && s.runs >= s.target) s.done = 'chased';
-  else if (s.wickets === s.size - 1) s.done = 'all out';
+  else if (!wicketsLeft(s) || (wicket && s.alone)) s.done = 'all out';
   else if (match.overs && s.balls === match.overs * 6) s.done = 'overs';
 }
 
@@ -238,12 +257,12 @@ const makeBall = (s, runs, wicket = null, extras = null) =>
 function possibleWickets(s, type) {
   if (s.freeHit || (type && type !== 'wide')) return ['runout'];
   if (type === 'wide') return ['runout', 'stumped', 'hitwicket'];
-  return Object.keys(WICKETS);
+  return Object.keys(WICKETS).filter((how) => (how === 'onetip' ? s.rules.oneTip : how === 'lbw' ? s.rules.lbw !== false : true));
 }
 
-// Would a wicket on this ball end the innings?
+// Would a wicket on this ball leave no new batter to come in, or end the innings?
 const lastWicket = (s, match, type) =>
-  s.wickets + 1 === s.size - 1
+  s.alone || s.wickets + 1 >= s.size - 1
   || (Boolean(match.overs) && isLegal(match, type) && s.balls + 1 === match.overs * 6);
 
 const places = (size) => Array.from({ length: size }, (_, p) => p);
@@ -375,6 +394,7 @@ function regionTotals(balls) {
 
 // How a batter got out, the way scorecards write it: "c Raj b Vik".
 function outText({ how, fielder, bowler }, name) {
+  if (how === 'onetip') return `${outText({ how: 'caught', fielder, bowler }, name)} (one tip)`;
   if (how === 'retired') return 'retired out';
   const by = fielder === null || fielder === undefined ? null : name(fielder);
   const b = `b ${name(bowler)}`;
@@ -411,5 +431,5 @@ function shareText(match) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { REGIONS, regionAt, pointIn, shotOf, regionTotals, matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, yetToBat, waitingBatters, freeBowlers, ballsThisOver, oversText, runRate };
+  module.exports = { REGIONS, regionAt, pointIn, shotOf, regionTotals, matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, wicketsLeft, yetToBat, waitingBatters, freeBowlers, ballsThisOver, oversText, runRate };
 }
