@@ -137,6 +137,57 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .tile svg { width: 28px; height: 28px; }
 .tile small { padding: 1px 9px; border: 1px solid var(--border); border-radius: 99px; font-size: 13px; font-weight: 500; }
 
+/* Match setup */
+.dashboard header .icon-button:first-child { margin-left: -10px; }
+fieldset { margin: 0 0 28px; padding: 0; border: 0; }
+legend { padding: 0 0 10px; font-size: 20px; font-weight: 700; }
+fieldset > label, #custom-overs-row label, #decision p { display: block; margin: 12px 0 6px; font-weight: 600; }
+legend + label { margin-top: 0; }
+input:not([type=radio]) {
+  width: 100%; height: 52px; padding: 0 14px; border: 1px solid var(--field-border); border-radius: 12px;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 17px;
+}
+input::placeholder { color: var(--text); opacity: .6; }
+.choices { display: grid; gap: 8px; }
+.four { grid-template-columns: repeat(4, 1fr); }
+.two { grid-template-columns: 1fr 1fr; }
+.choices label { position: relative; cursor: pointer; }
+.choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choices span {
+  height: 100%; min-height: 56px; padding: 8px; display: grid; place-items: center; text-align: center;
+  border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface);
+  font-size: 17px; font-weight: 650; overflow-wrap: anywhere;
+}
+.choices :checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
+.choices :focus-visible + span { outline: 3px solid var(--text); outline-offset: 2px; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.stepper span { flex: 1; font-weight: 600; }
+.stepper button {
+  width: 52px; height: 52px; display: grid; place-items: center;
+  border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface);
+}
+.stepper button:disabled { opacity: .35; }
+.stepper svg { width: 24px; height: 24px; }
+.stepper output { width: 44px; text-align: center; font-size: 24px; font-weight: 700; }
+.players { margin-top: 8px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface); }
+.players summary { min-height: 56px; padding: 8px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.players summary::-webkit-details-marker { display: none; }
+.players summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px; border: solid; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.players[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.players summary span { flex: 1; font-weight: 650; overflow-wrap: anywhere; }
+.players summary small { font-size: 15px; }
+.player-list { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.players .error { margin: 0 14px 12px; }
+.error { outline: 0; margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--wicket); color: var(--on-wicket); font-weight: 600; overflow-wrap: anywhere; }
+
+.ready-card { padding: 24px 20px; border-radius: 20px; background: var(--accent); color: var(--on-accent); overflow-wrap: anywhere; }
+.ready-card h2 { margin: 4px 0 12px; font-size: 30px; line-height: 1.15; }
+.line-ups { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.line-ups h2, .line-ups li { overflow-wrap: anywhere; }
+.line-ups ol { margin: 0; padding-left: 26px; }
+.line-ups li { padding: 3px 0; }
+#ready .main-button { margin-top: 16px; }
+
 dialog {
   width: min(420px, calc(100% - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 20px;
   background: var(--surface); color: var(--text);

@@ -18,7 +18,7 @@ function showMode() {
   $('mode').setAttribute('aria-label', isDark() ? 'Switch to day mode' : 'Switch to night mode');
   // Colors the phone's status bar to match the top of the current screen.
   const bar = !$('splash').hidden ? '#10151f'
-    : getComputedStyle(root).getPropertyValue($('dashboard').hidden ? '--bg' : '--header').trim();
+    : getComputedStyle(root).getPropertyValue($('tutorial').hidden ? '--header' : '--bg').trim();
   document.querySelector('meta[name="theme-color"]').content = bar;
 }
 $('mode').addEventListener('click', () => {
@@ -30,7 +30,7 @@ systemDark.addEventListener('change', showMode);
 
 // Screens
 function show(screen) {
-  for (const id of ['tutorial', 'dashboard']) $(id).hidden = id !== screen;
+  for (const id of ['tutorial', 'dashboard', 'setup', 'ready']) $(id).hidden = id !== screen;
   if (screen === 'tutorial') {
     $('slides').scrollLeft = 0;
     showSlide();
@@ -38,12 +38,35 @@ function show(screen) {
   showMode();
 }
 
+// Screens opened from the dashboard have their own address, so the phone's back button works.
+function showCurrent() {
+  let screen = { '#setup': 'setup', '#ready': 'ready' }[location.hash] || 'dashboard';
+  if (screen === 'ready' && !showReady()) screen = 'setup';
+  show(screen);
+  scrollTo(0, 0);
+  $({ setup: 'setup-title', ready: 'ready-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+}
+function go(screen) {
+  history.pushState({ fromApp: true }, '', '#' + screen);
+  showCurrent();
+}
+function goBack() {
+  if (history.state?.fromApp) return history.back();
+  // Opened straight on this screen, so there is nothing to go back to.
+  history.replaceState(null, '', location.hash === '#ready' ? '#setup' : location.pathname);
+  showCurrent();
+}
+addEventListener('popstate', () => { if (splashDone) showCurrent(); });
+for (const button of document.querySelectorAll('[data-back]')) button.addEventListener('click', goBack);
+$('new-match').addEventListener('click', () => go('setup'));
+
 // 3D logo: plays when the app opens, and a tap skips it.
 let splashDone = false;
 function endSplash() {
   if (splashDone) return;
   splashDone = true;
-  show(store.get('tutorialSeen') ? 'dashboard' : 'tutorial');
+  if (store.get('tutorialSeen')) showCurrent();
+  else show('tutorial');
   $('splash').classList.add('leaving');
   setTimeout(() => {
     $('splash').hidden = true;
@@ -64,9 +87,7 @@ function showSlide() {
 }
 function endTutorial() {
   store.set('tutorialSeen', '1');
-  show('dashboard');
-  scrollTo(0, 0);
-  $('home-title').focus();
+  showCurrent();
 }
 $('slides').addEventListener('scroll', showSlide, { passive: true });
 $('skip').addEventListener('click', endTutorial);
@@ -82,7 +103,6 @@ $('help').addEventListener('click', () => show('tutorial'));
 
 // Dashboard. Features that aren't built yet are marked "Soon" and explain themselves.
 const features = {
-  match: { name: 'Match setup is next', text: 'Soon you can enter teams, players, overs, and the toss here, then start scoring.' },
   matches: { name: 'My matches', text: 'Every match you score, with full scorecards you can open again.', icon: '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>' },
   teams: { name: 'Teams', text: 'Save your regular teams, so you never have to type the names again.', icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>' },
   live: { name: 'Watch live', text: 'Enter a match code or open a link to follow the score from another phone.', icon: '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' },
@@ -94,7 +114,6 @@ const features = {
 };
 
 $('tiles').innerHTML = Object.entries(features)
-  .filter(([, feature]) => feature.icon)
   .map(([id, { name, icon }]) =>
     `<button class="tile" type="button" data-feature="${id}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><small>Soon</small></span>${name}</button>`)
   .join('');
@@ -102,9 +121,9 @@ $('tiles').innerHTML = Object.entries(features)
 $('dashboard').addEventListener('click', (event) => {
   const button = event.target.closest('[data-feature]');
   if (!button) return;
-  const { name, text, icon } = features[button.dataset.feature];
+  const { name, text } = features[button.dataset.feature];
   $('info-title').textContent = name;
-  $('info-text').textContent = icon ? `Coming soon. ${text}` : text;
+  $('info-text').textContent = `Coming soon. ${text}`;
   $('info').showModal();
 });
 

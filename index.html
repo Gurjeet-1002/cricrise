@@ -76,7 +76,7 @@
       </button>
     </header>
     <main>
-      <button id="new-match" class="start" type="button" data-feature="match">
+      <button id="new-match" class="start" type="button">
         <span><b>Start a new match</b><small>Teams, overs, and toss</small></span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       </button>
@@ -87,12 +87,104 @@
     </main>
   </div>
 
+  <div id="setup" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="setup-title" tabindex="-1">New match</h1>
+      <button id="clear" class="text-button" type="button">Clear all</button>
+    </header>
+    <main>
+      <form id="setup-form" novalidate>
+        <fieldset>
+          <legend>Teams</legend>
+          <label for="team0">First team</label>
+          <input id="team0" data-team="0" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Team A">
+          <label for="team1">Second team</label>
+          <input id="team1" data-team="1" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Team B">
+          <p id="error-teams" class="error" tabindex="-1" role="alert" hidden></p>
+        </fieldset>
+        <fieldset>
+          <legend>Overs each</legend>
+          <div class="choices four">
+            <label><input type="radio" name="overs" value="5"><span>5</span></label>
+            <label><input type="radio" name="overs" value="10"><span>10</span></label>
+            <label><input type="radio" name="overs" value="20"><span>20</span></label>
+            <label><input type="radio" name="overs" value="custom"><span>Other</span></label>
+          </div>
+          <div id="custom-overs-row" hidden>
+            <label for="custom-overs">Number of overs</label>
+            <input id="custom-overs" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next" placeholder="1 to 50">
+          </div>
+          <p id="error-overs" class="error" tabindex="-1" role="alert" hidden></p>
+        </fieldset>
+        <fieldset>
+          <legend>Players</legend>
+          <div class="stepper">
+            <span>On each side</span>
+            <button id="fewer" type="button" aria-label="Fewer players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <output id="size" aria-live="polite"></output>
+            <button id="more" type="button" aria-label="More players"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+          </div>
+          <details class="players">
+            <summary><span id="players-title0"></span><small id="players-count0"></small></summary>
+            <p id="error-players0" class="error" tabindex="-1" role="alert" hidden></p>
+            <div id="players0" class="player-list"></div>
+          </details>
+          <details class="players">
+            <summary><span id="players-title1"></span><small id="players-count1"></small></summary>
+            <p id="error-players1" class="error" tabindex="-1" role="alert" hidden></p>
+            <div id="players1" class="player-list"></div>
+          </details>
+        </fieldset>
+        <fieldset>
+          <legend>Who won the toss?</legend>
+          <div class="choices two">
+            <label><input type="radio" name="tossWinner" value="0"><span id="toss-name0"></span></label>
+            <label><input type="radio" name="tossWinner" value="1"><span id="toss-name1"></span></label>
+          </div>
+          <div id="decision" role="radiogroup" aria-labelledby="decision-title" hidden>
+            <p id="decision-title"></p>
+            <div class="choices two">
+              <label><input type="radio" name="decision" value="bat"><span>Bat</span></label>
+              <label><input type="radio" name="decision" value="bowl"><span>Bowl</span></label>
+            </div>
+          </div>
+          <p id="error-toss" class="error" tabindex="-1" role="alert" hidden></p>
+        </fieldset>
+        <button class="main-button">Start match</button>
+      </form>
+    </main>
+  </div>
+
+  <div id="ready" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back to match setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="ready-title" tabindex="-1">Match ready</h1>
+    </header>
+    <main>
+      <section class="ready-card">
+        <p id="ready-teams"></p>
+        <h2 id="ready-first"></h2>
+        <p id="ready-toss"></p>
+        <p id="ready-format"></p>
+      </section>
+      <div class="line-ups">
+        <section><h2 id="ready-name0"></h2><ol id="ready-list0"></ol></section>
+        <section><h2 id="ready-name1"></h2><ol id="ready-list1"></ol></section>
+      </div>
+      <p class="empty">Ball-by-ball scoring comes next. Your setup is saved on this phone.</p>
+      <button class="main-button" type="button" data-back>Change setup</button>
+    </main>
+  </div>
+
   <dialog id="info" aria-labelledby="info-title">
     <h2 id="info-title"></h2>
     <p id="info-text"></p>
     <form method="dialog"><button class="main-button">Got it</button></form>
   </dialog>
 
+  <script src="match.js"></script>
   <script src="app.js"></script>
+  <script src="setup.js"></script>
 </body>
 </html>

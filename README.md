@@ -8,16 +8,20 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-Just started. The opening screens are ready: 3D logo, tutorial, and dashboard. Match setup comes next.
+Just started. The opening screens and match setup are ready. Ball-by-ball scoring comes next.
 
 ## Plan
 
-- [ ] 1. Match setup: teams, players, overs, and toss
+- [x] 1. Match setup: teams, players, overs, and toss
 - [ ] 2. Ball-by-ball scoring: runs, wickets, and automatic strike changes
 - [ ] 3. Extras and undo: wides, no-balls, byes, and fixing mistakes
 - [ ] 4. Second innings: target, runs needed, and the result
 - [ ] 5. Full scorecard, with WhatsApp sharing
 - [ ] 6. Saved matches
+
+## Tests
+
+The match rules have automatic tests. Run them with `node --test`.
 
 ## Colors
 

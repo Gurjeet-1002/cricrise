@@ -8,6 +8,7 @@
   --surface: #ffffff;
   --text: #16241c;
   --border: #cfdacf;
+  --field-border: #74857a; /* darker, so input boxes are easy to see */
   --accent: #ffc93c; /* fours, sixes, and main buttons */
   --on-accent: #2b2100;
   --wicket: #c62828;
@@ -24,6 +25,7 @@
     --surface: #1a2230;
     --text: #f2f5fa;
     --border: #34415a;
+    --field-border: #72829f;
     --accent: #b7f34a;
     --on-accent: #17240a;
     --wicket: #d13438;
@@ -39,6 +41,7 @@
   --surface: #1a2230;
   --text: #f2f5fa;
   --border: #34415a;
+  --field-border: #72829f;
   --accent: #b7f34a;
   --on-accent: #17240a;
   --wicket: #d13438;
