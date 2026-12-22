@@ -282,6 +282,19 @@
       <a id="share" class="main-button" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
       <button id="copy" class="outline-button" type="button">Copy scorecard</button>
       <div id="card-innings"></div>
+      <button id="fix" class="text-button" type="button">Fix a mistake in this match</button>
+    </main>
+  </div>
+
+  <div id="matches" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="matches-title" tabindex="-1">My matches</h1>
+    </header>
+    <main>
+      <p id="none-saved" class="empty">No matches yet. Start one from the dashboard, and it saves by itself.</p>
+      <section><h2>In progress</h2><div id="going-list" class="recent"></div></section>
+      <section><h2>Finished</h2><div id="finished-list" class="recent"></div></section>
     </main>
   </div>
 
@@ -391,6 +404,13 @@
     <button id="coin-cancel" class="text-button" type="button">Cancel</button>
   </dialog>
 
+  <dialog id="delete-match" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete this match?</h2>
+    <p id="delete-text"></p>
+    <button id="delete-no" class="main-button" type="button">Keep it</button>
+    <button id="delete-yes" class="outline-button" type="button">Delete match</button>
+  </dialog>
+
   <dialog id="info" aria-labelledby="info-title">
     <h2 id="info-title"></h2>
     <p id="info-text"></p>
@@ -404,5 +424,6 @@
   <script src="setup.js"></script>
   <script src="scorer.js"></script>
   <script src="card.js"></script>
+  <script src="matches.js"></script>
 </body>
 </html>

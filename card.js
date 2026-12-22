@@ -33,8 +33,7 @@ function showCard() {
   $('card-teams').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
   $('card-status').textContent = statusText(match);
   const { winner, decision } = match.toss;
-  const date = new Date(match.startedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  $('card-about').textContent = `${date}. ${match.teams[winner].name} won the toss and chose to ${decision}.`;
+  $('card-about').textContent = `${matchDate(match)}. ${match.teams[winner].name} won the toss and chose to ${decision}.`;
   $('card-innings').replaceChildren(...scoreCard(match).map((n) => {
     const section = element('section', '', 'innings');
     const title = element('h2');
@@ -62,9 +61,11 @@ function showCard() {
   }));
   $('share').href = `https://wa.me/?text=${encodeURIComponent(shareText(match))}`;
   $('copy').textContent = 'Copy scorecard';
+  $('fix').hidden = !scoreMatch(match).result;
   return true;
 }
 
+$('fix').addEventListener('click', () => go('score'));
 for (const id of ['open-card', 'full-card']) $(id).addEventListener('click', () => go('card'));
 $('copy').addEventListener('click', async () => {
   try {

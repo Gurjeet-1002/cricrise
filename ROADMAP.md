@@ -16,7 +16,7 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 ## 1. Scoring
 
 ### Core
-- The six steps in [README.md](README.md): match setup, ball-by-ball scoring, extras and undo, second innings, scorecard, and saved matches
+- The six steps in [README.md](README.md): match setup, ball-by-ball scoring, extras and undo, second innings, scorecard, and saved matches (all done for white-ball matches)
 - Resume a match from the same ball if the app closes or the phone dies
 - Toss coin (done)
 - Match type: white ball or Test, with two innings each in a Test (white-ball scoring is done; Test scoring is still to come)

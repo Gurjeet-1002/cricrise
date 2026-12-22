@@ -30,7 +30,7 @@ systemDark.addEventListener('change', showMode);
 
 // Screens
 function show(screen) {
-  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score', 'card']) $(id).hidden = id !== screen;
+  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score', 'card', 'matches']) $(id).hidden = id !== screen;
   if (screen === 'tutorial') {
     $('slides').scrollLeft = 0;
     showSlide();
@@ -42,14 +42,15 @@ function show(screen) {
 // history.state.depth counts how many screens we are from the dashboard.
 function showCurrent() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score', '#card': 'card' }[location.hash] || 'dashboard';
+  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score', '#card': 'card', '#matches': 'matches' }[location.hash] || 'dashboard';
   if (screen === 'ready' && !showReady()) screen = 'setup';
   if (screen === 'score' && !showScore()) screen = 'dashboard';
   if (screen === 'card' && !showCard()) screen = 'dashboard';
   if (screen === 'dashboard') showRecent();
+  if (screen === 'matches') showMatches();
   show(screen);
   scrollTo(0, 0);
-  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', card: 'card-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', card: 'card-title', matches: 'matches-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
   if (screen === 'score') askOpeners();
 }
 const depth = () => history.state?.depth || 0;
@@ -126,7 +127,7 @@ $('help').addEventListener('click', () => show('tutorial'));
 
 // Dashboard. Features that aren't built yet are marked "Soon" and explain themselves.
 const features = {
-  matches: { name: 'My matches', text: 'Every match you score, with full scorecards you can open again.', icon: '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>' },
+  matches: { name: 'My matches', screen: 'matches', text: 'Every match you score, with full scorecards you can open again.', icon: '<path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/>' },
   teams: { name: 'Teams', text: 'Save your regular teams, so you never have to type the names again.', icon: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>' },
   live: { name: 'Watch live', text: 'Enter a match code or open a link to follow the score from another phone.', icon: '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' },
   voice: { name: 'Voice calls', text: 'Hear every single, four, six, and wicket in Punjabi, Hindi, or English.', icon: '<path d="M4 9v6h4l6 5V4L8 9zM18 9a4 4 0 0 1 0 6"/>' },
@@ -137,14 +138,15 @@ const features = {
 };
 
 $('tiles').innerHTML = Object.entries(features)
-  .map(([id, { name, icon }]) =>
-    `<button class="tile" type="button" data-feature="${id}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg><small>Soon</small></span>${name}</button>`)
+  .map(([id, { name, icon, screen }]) =>
+    `<button class="tile" type="button" data-feature="${id}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>${screen ? '' : '<small>Soon</small>'}</span>${name}</button>`)
   .join('');
 
 $('dashboard').addEventListener('click', (event) => {
   const button = event.target.closest('[data-feature]');
   if (!button) return;
-  const { name, text } = features[button.dataset.feature];
+  const { name, text, screen } = features[button.dataset.feature];
+  if (screen) return go(screen);
   $('info-title').textContent = name;
   $('info-text').textContent = `Coming soon. ${text}`;
   $('info').showModal();

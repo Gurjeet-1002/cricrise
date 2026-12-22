@@ -300,23 +300,28 @@ wicketForm.addEventListener('submit', (event) => {
 $('wicket-close').addEventListener('click', () => $('wicket').close());
 
 // Matches on the dashboard, newest first.
+// A match as a button with both scores, for the dashboard and My matches.
+function matchButton(m, open) {
+  const { innings, current: s, chasing, result } = scoreMatch(m);
+  const button = document.createElement('button');
+  button.type = 'button';
+  const lines = m.teams.map((team, t) => {
+    const n = innings.find((x) => x.batting === t);
+    const line = row(team.name, n ? `${n.runs}/${n.wickets}` : 'Yet to bat');
+    if (!n) line.className = 'waiting';
+    return line;
+  });
+  const note = document.createElement('small');
+  note.textContent = result ? resultText(m, result)
+    : s.done ? 'Second innings next. Tap to continue.'
+    : chasing ? `${needText(m, s)}. Tap to continue.`
+    : `${oversText(s.balls)} of ${count(m.overs, 'over')}. Tap to continue.`;
+  button.append(...lines, note);
+  button.addEventListener('click', open);
+  return button;
+}
+
 function showRecent() {
   $('no-matches').hidden = matches.length > 0;
-  $('recent').replaceChildren(...matches.slice(0, 5).map((m) => {
-    const { innings, current: s, chasing, result } = scoreMatch(m);
-    const button = document.createElement('button');
-    button.type = 'button';
-    const lines = m.teams.map((team, t) => {
-      const n = innings.find((x) => x.batting === t);
-      return row(team.name, n ? `${n.runs}/${n.wickets}` : 'Yet to bat');
-    });
-    const note = document.createElement('small');
-    note.textContent = result ? resultText(m, result)
-      : s.done ? 'Second innings next. Tap to continue.'
-      : chasing ? `${needText(m, s)}. Tap to continue.`
-      : `${oversText(s.balls)} of ${m.overs} overs. Tap to continue.`;
-    button.append(...lines, note);
-    button.addEventListener('click', () => openMatch(m.id));
-    return button;
-  }));
+  $('recent').replaceChildren(...matches.slice(0, 5).map((m) => matchButton(m, () => openMatch(m.id))));
 }

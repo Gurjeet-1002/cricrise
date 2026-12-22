@@ -5,6 +5,9 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- My matches: every saved match, in progress or finished. Continue one, open its scorecard, or delete it.
+- A way to go back from a finished scorecard and fix a mistake.
+- Matches stay in step when the app is open in two tabs.
 - Full scorecard for both innings, during or after a match: batting, how each batter got out, extras, fall of wickets, and bowling.
 - Share the scorecard on WhatsApp, or copy it as text.
 - The second innings: the target, runs needed, balls left, and the rate needed.
