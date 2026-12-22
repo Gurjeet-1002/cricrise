@@ -31,8 +31,9 @@ Each rule can be switched on or off for a match.
 - Wides and no-balls: 0, 1, or 2 runs, bowled again or not, with an optional free hit (done)
 
 ### During the match
-- Add a late player, correct a name, swap the strike, or change the bowler
-- Retired hurt and substitute fielders
+- Add a late player, correct a name, swap the strike, or change the bowler (done)
+- Retired hurt and retired out (done)
+- Substitute fielders
 - Rain and short matches: reduce the overs, edit the target, or end early (no official DLS calculation at first)
 - Super over for tied matches
 

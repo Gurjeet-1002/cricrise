@@ -5,6 +5,7 @@ const FILES = [
   'app.js',
   'calls.js',
   'card.js',
+  'fixes.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
@@ -27,7 +28,7 @@ const FILES = [
   'wagon.js',
   'watch.js',
 ];
-const VERSION = '94b95d7ddc28';
+const VERSION = 'c1b79f29ada6';
 
 const APP = `cricrise-app-${VERSION}`;
 const LIBRARY = 'cricrise-firebase'; // Its addresses include a version, so a saved copy never goes stale.

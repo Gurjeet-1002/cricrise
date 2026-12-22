@@ -45,7 +45,7 @@ const tidy = (name) => name.trim().replace(/\s+/g, ' ');
 const teamName = (draft, t) => tidy(draft.teams[t].name) || ['Team A', 'Team B'][t];
 
 const playerNames = (draft, t) =>
-  draft.teams[t].players.slice(0, draft.size).map((name, p) => tidy(name) || `Player ${p + 1}`);
+  draft.teams[t].players.slice(0, draft.teams[t].size ?? draft.size).map((name, p) => tidy(name) || `Player ${p + 1}`);
 
 // Groups of teammates who share a name, ignoring capitals: [{ name, players: [0, 4] }]
 function sameNames(draft, t) {
@@ -85,12 +85,9 @@ const isSaved = (teams, team) => {
 };
 const namedPlayers = (team) => team.players.filter((name) => name.trim()).length;
 
-// Returns { errors } when something needs fixing, or { match } when it's ready.
-function checkDraft(draft) {
-  const errors = {};
-  const names = [teamName(draft, 0), teamName(draft, 1)];
+// The teams need different names, and teammates who share a name need different numbers.
+function checkNames(draft, names, errors) {
   if (names[0].toLowerCase() === names[1].toLowerCase()) errors.teams = 'Give the two teams different names.';
-
   for (const t of [0, 1]) {
     for (const { name, players } of sameNames(draft, t)) {
       const numbers = players.map((p) => draft.teams[t].numbers[p].trim());
@@ -101,6 +98,32 @@ function checkDraft(draft) {
       }
     }
   }
+}
+
+// Changing names in a match that has started. Players keep their places, so the score isn't
+// touched. A list that is one longer adds a late player.
+const typedNames = (players) => players.map((player, p) => (player.name === `Player ${p + 1}` ? '' : player.name));
+function renameTeam(match, t, { name, players, numbers }) {
+  const draft = { teams: match.teams.map((team) => ({
+    name: team.name, players: typedNames(team.players), numbers: team.players.map((p) => p.number || ''), size: team.players.length,
+  })) };
+  draft.teams[t] = { name: tidy(name) || match.teams[t].name, players, numbers, size: players.length };
+  const errors = {};
+  checkNames(draft, draft.teams.map((team) => team.name), errors);
+  const [error] = Object.values(errors);
+  if (error) return { error };
+  return { teams: match.teams.map((team, i) => ({
+    ...team,
+    name: tidy(draft.teams[i].name),
+    players: listPlayers(draft, i).map((player, p) => ({ ...team.players[p], ...player })),
+  })) };
+}
+
+// Returns { errors } when something needs fixing, or { match } when it's ready.
+function checkDraft(draft) {
+  const errors = {};
+  const names = [teamName(draft, 0), teamName(draft, 1)];
+  checkNames(draft, names, errors);
 
   const typed = draft.overs === 'custom' ? draft.customOvers.trim() : draft.overs;
   const test = draft.type === 'test';
@@ -147,4 +170,4 @@ function listPlayers(draft, t) {
 const flipCoin = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'heads' : 'tails');
 const coinWinner = (caller, call, side) => (call === side ? caller : 1 - caller);
 
-if (typeof module !== 'undefined') module.exports = { readTeams, putTeam, findTeam, isSaved, namedPlayers, newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner };
+if (typeof module !== 'undefined') module.exports = { MAX_PLAYERS, typedNames, renameTeam, readTeams, putTeam, findTeam, isSaved, namedPlayers, newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner };

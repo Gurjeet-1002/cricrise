@@ -29,9 +29,10 @@ function showTeams() {
 }
 
 // Adding and editing, in one sheet
-$('team-players').innerHTML = Array.from({ length: MAX_PLAYERS }, (_, p) =>
+const playerRows = (places) => [...places].map((p) =>
   `<div class="player-row"><input data-name="${p}" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player ${p + 1}" aria-label="Player ${p + 1}">`
   + `<input data-shirt="${p}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next" placeholder="No." aria-label="Number for player ${p + 1}"></div>`).join('');
+$('team-players').innerHTML = playerRows(Array(MAX_PLAYERS).keys());
 
 let editing = null; // The saved team being changed, or null for a new one.
 function editTeam(team) {

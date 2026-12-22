@@ -275,6 +275,7 @@
       <button id="follow-on" class="outline-button" type="button"></button>
       <button id="full-card" class="main-button" type="button">See full scorecard</button>
       <button id="undo" class="outline-button" type="button"></button>
+      <button id="open-fixes" class="outline-button" type="button">Fix something</button>
       <button id="open-live" class="outline-button" type="button"></button>
       <button id="open-end" class="text-button" type="button">Declare or end match</button>
     </main>
@@ -412,9 +413,25 @@
     <button id="live-close" class="text-button" type="button">Close</button>
   </dialog>
 
+  <dialog id="names" class="sheet" aria-labelledby="names-title">
+    <h2 id="names-title"></h2>
+    <form id="names-form" class="team-form" novalidate>
+      <div id="names-team-row">
+        <label for="names-team">Team name</label>
+        <input id="names-team" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next">
+      </div>
+      <p id="names-heading">Players and shirt numbers</p>
+      <div id="names-players" class="team-players"></div>
+      <p id="names-note" class="note"></p>
+      <p id="names-error" class="error" role="alert" hidden></p>
+      <button id="names-save" class="main-button"></button>
+      <button id="names-close" class="text-button" type="button">Cancel</button>
+    </form>
+  </dialog>
+
   <dialog id="team-edit" class="sheet" aria-labelledby="team-title">
     <h2 id="team-title"></h2>
-    <form id="team-form" novalidate>
+    <form id="team-form" class="team-form" novalidate>
       <label for="team-name">Team name</label>
       <input id="team-name" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next">
       <p id="team-error" class="error" role="alert" hidden></p>
@@ -588,6 +605,7 @@
   <script src="teams.js"></script>
   <script src="livedata.js"></script>
   <script src="scorer.js"></script>
+  <script src="fixes.js"></script>
   <script src="voice.js"></script>
   <script src="card.js"></script>
   <script src="matches.js"></script>

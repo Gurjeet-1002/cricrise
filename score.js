@@ -1,5 +1,6 @@
 // Scoring rules with no screen code. A match keeps a list of events (batter in, bowler on,
-// ball bowled, new innings, declaration, draw), and the score is always worked out from that list. Undo removes the last event.
+// ball bowled, new innings, declaration, draw, and fixes like a change of strike), and the score
+// is always worked out from that list. Undo removes the last event.
 // Players are stored by their place in the team, so shared names never get mixed up.
 
 const WICKETS = {
@@ -25,11 +26,12 @@ function scoreMatch(match) {
   }
   const innings = [];
   const totals = [0, 0];
+  const sizes = startSizes(match);
   for (const { followOn, events } of parts) {
     const last = innings.at(-1);
     const batting = !last ? match.battingFirst : followOn ? last.batting : last.bowling;
     const final = innings.length === limit - 1;
-    const s = scoreInnings(match, events, batting, final ? totals[1 - batting] - totals[batting] + 1 : null);
+    const s = scoreInnings(match, events, batting, final ? totals[1 - batting] - totals[batting] + 1 : null, sizes);
     totals[batting] += s.runs;
     innings.push(s);
   }
@@ -53,7 +55,7 @@ function decide(match, { innings, current: s, lead, chasing }) {
     return isTest(match) && innings.length === 3 && lead < 0 ? { winner: s.bowling, by: 'innings', margin: -lead, ballsLeft: 0 } : null;
   }
   if (lead > 0) {
-    const margin = match.teams[s.batting].players.length - 1 - s.wickets;
+    const margin = s.size - 1 - s.wickets;
     return { winner: s.batting, by: 'wicket', margin, ballsLeft: match.overs ? match.overs * 6 - s.balls : 0 };
   }
   if (lead === 0) return { winner: null, by: 'tie', margin: 0, ballsLeft: 0 };
@@ -64,26 +66,56 @@ function decide(match, { innings, current: s, lead, chasing }) {
 const inningsName = (innings, i) =>
   (innings.slice(0, i).some((s) => s.batting === innings[i].batting) ? '2nd innings' : '1st innings');
 
-function scoreInnings(match, events = match.events, batting = match.battingFirst, target = null) {
+// How many players each team began with. A late player is at the end of the team's list, and
+// a 'join' event says when they came, so an innings that ended before that doesn't change.
+const startSizes = (match) => match.teams.map((team, t) =>
+  team.players.length - match.events.filter((event) => event.type === 'join' && event.team === t).length);
+
+// A bowler event with fix: true corrects the last choice, along with the balls bowled since.
+function fixBowlers(events) {
+  const list = [];
+  for (const event of events) {
+    const at = event.type === 'bowler' && event.fix ? list.findLastIndex((e) => e.type === 'bowler') : -1;
+    if (at < 0) {
+      list.push(event);
+      continue;
+    }
+    list[at] = { type: 'bowler', player: event.player };
+    for (let i = at + 1; i < list.length; i++) {
+      if (list[i].type === 'ball') list[i] = { ...list[i], bowler: event.player };
+    }
+  }
+  return list;
+}
+
+function scoreInnings(match, events = match.events, batting = match.battingFirst, target = null, sizes = startSizes(match)) {
   const s = {
     batting, bowling: 1 - batting, target,
+    size: sizes[batting], bowlingSize: sizes[1 - batting], // Players in each team during this innings.
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
+    resting: [], // Everyone who bowled in the last over.
     batters: [], bowlers: [],
     log: [], // Every ball of the innings.
     falls: [], // The score each time a wicket fell.
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
     over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
-    done: null, // 'chased', 'all out', 'overs', 'declared', or 'drawn'
+    done: null, // 'chased', 'all out', 'overs', 'declared', 'closed', or 'drawn'
     need: null, // What must be chosen before the next ball: 'batter' or 'bowler'
   };
-  for (const event of events) {
+  for (const event of fixBowlers(events)) {
     if (event.type === 'batter') batterIn(s, event.player);
     else if (event.type === 'bowler') bowlerOn(s, event.player);
     else if (event.type === 'declare') s.done = 'declared';
     else if (event.type === 'draw') s.done ??= 'drawn';
-    else ballBowled(s, event, match);
+    else if (event.type === 'swap') changeEnds(s);
+    else if (event.type === 'retire') batterRetires(s, event);
+    else if (event.type === 'close') s.done = 'closed'; // Nobody is left who can bat.
+    else if (event.type === 'join') {
+      sizes[event.team]++;
+      if (!s.done) [s.size, s.bowlingSize] = [sizes[batting], sizes[1 - batting]];
+    } else if (event.type === 'ball') ballBowled(s, event, match);
   }
   if (!s.done) {
     if (s.striker === null || s.nonStriker === null) s.need = 'batter';
@@ -93,9 +125,24 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
 }
 
 function batterIn(s, player) {
-  s.batters.push({ player, runs: 0, balls: 0, fours: 0, sixes: 0, out: null });
+  const back = s.batters.find((b) => b.player === player);
+  if (back) back.hurt = false; // Carries on with the runs they had.
+  else s.batters.push({ player, runs: 0, balls: 0, fours: 0, sixes: 0, out: null });
   if (s.striker === null) s.striker = player;
   else s.nonStriker = player;
+}
+
+// Retired hurt can bat again. Retired out is a wicket, but not the bowler's.
+function batterRetires(s, { player, out }) {
+  const batter = s.batters.find((b) => b.player === player);
+  if (out) {
+    s.wickets++;
+    batter.out = { how: 'retired', fielder: null, bowler: null };
+    s.falls.push({ player, runs: s.runs, wickets: s.wickets, balls: s.balls });
+  } else batter.hurt = true;
+  if (s.striker === player) s.striker = null;
+  else s.nonStriker = null;
+  if (s.wickets === s.size - 1) s.done = 'all out';
 }
 
 function bowlerOn(s, player) {
@@ -159,7 +206,8 @@ function ballBowled(s, ball, match) {
 
   if (legal && s.balls % 6 === 0) {
     s.overDone = true;
-    if (s.overRuns === 0) bowler.maidens++;
+    s.resting = [...new Set(s.over.map((b) => b.bowler))];
+    if (s.overRuns === 0 && s.resting.length === 1) bowler.maidens++; // A shared over isn't a maiden.
     s.lastBowler = s.bowler;
     s.bowler = null;
     changeEnds(s);
@@ -174,7 +222,7 @@ function ballBowled(s, ball, match) {
   else if (type !== 'wide') s.freeHit = false; // A wide doesn't use up a free hit.
 
   if (s.target !== null && s.runs >= s.target) s.done = 'chased';
-  else if (s.wickets === match.teams[s.batting].players.length - 1) s.done = 'all out';
+  else if (s.wickets === s.size - 1) s.done = 'all out';
   else if (match.overs && s.balls === match.overs * 6) s.done = 'overs';
 }
 
@@ -195,15 +243,21 @@ function possibleWickets(s, type) {
 
 // Would a wicket on this ball end the innings?
 const lastWicket = (s, match, type) =>
-  s.wickets + 1 === match.teams[s.batting].players.length - 1
+  s.wickets + 1 === s.size - 1
   || (Boolean(match.overs) && isLegal(match, type) && s.balls + 1 === match.overs * 6);
 
-const waitingBatters = (s, match) =>
-  match.teams[s.batting].players.map((_, p) => p).filter((p) => !s.batters.some((b) => b.player === p));
+const places = (size) => Array.from({ length: size }, (_, p) => p);
+const yetToBat = (s) => places(s.size).filter((p) => !s.batters.some((b) => b.player === p));
+// Players who are retired hurt can come back, after everyone who hasn't batted.
+const waitingBatters = (s) => [...yetToBat(s), ...s.batters.filter((b) => b.hurt).map((b) => b.player)];
 
-// Nobody can bowl two overs in a row.
-const freeBowlers = (s, match) =>
-  match.teams[s.bowling].players.map((_, p) => p).filter((p) => p !== s.lastBowler);
+// Nobody can bowl any part of two overs in a row, unless the team is too small to avoid it.
+function freeBowlers(s) {
+  const rested = places(s.bowlingSize).filter((p) => p !== s.bowler && !s.resting.includes(p));
+  return rested.length || s.bowler !== null ? rested : places(s.bowlingSize).filter((p) => p !== s.lastBowler);
+}
+// The balls the current bowler has bowled in this over.
+const ballsThisOver = (s) => (s.overDone ? 0 : s.over.filter((ball) => ball.bowler === s.bowler).length);
 
 const oversText = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -242,11 +296,11 @@ function scoreCard(match) {
       overs: oversText(s.balls),
       rate: runRate(s.runs, s.balls),
       batters: s.batters.map((b) => ({
-        name: batter(b.player), how: b.out ? outText(b.out, bowler) : s.done ? 'not out' : 'batting', out: Boolean(b.out),
+        name: batter(b.player), how: b.out ? outText(b.out, bowler) : b.hurt ? 'retired hurt' : s.done ? 'not out' : 'batting', out: Boolean(b.out),
         runs: b.runs, balls: b.balls, fours: b.fours, sixes: b.sixes,
         strikeRate: b.balls ? (b.runs * 100 / b.balls).toFixed(1) : '-',
       })),
-      waiting: waitingBatters(s, match).map(batter),
+      waiting: yetToBat(s).map(batter),
       waitingTitle: s.done ? 'Did not bat' : 'Yet to bat',
       extras: wide + noball + bye + legbye,
       extrasText: parts.map(([n, name]) => `${name} ${n}`).join(', '),
@@ -321,6 +375,7 @@ function regionTotals(balls) {
 
 // How a batter got out, the way scorecards write it: "c Raj b Vik".
 function outText({ how, fielder, bowler }, name) {
+  if (how === 'retired') return 'retired out';
   const by = fielder === null || fielder === undefined ? null : name(fielder);
   const b = `b ${name(bowler)}`;
   if (how === 'bowled') return b;
@@ -356,5 +411,5 @@ function shareText(match) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { REGIONS, regionAt, pointIn, shotOf, regionTotals, matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { REGIONS, regionAt, pointIn, shotOf, regionTotals, matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, yetToBat, waitingBatters, freeBowlers, ballsThisOver, oversText, runRate };
 }

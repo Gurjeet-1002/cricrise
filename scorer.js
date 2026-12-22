@@ -78,7 +78,7 @@ function showScore() {
       : `${match.teams[s.bowling].name} bat next.`;
   } else if (s.done) {
     $('innings-title').textContent = `${match.teams[s.bowling].name} need ${target} to win`;
-    $('innings-text').textContent = `${team} ${s.done === 'all out' ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
+    $('innings-text').textContent = `${team} ${['all out', 'closed'].includes(s.done) ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
   }
   showLive();
   $('open-voice').classList.toggle('off', !match.voice);
@@ -108,7 +108,7 @@ function showBoard(m, prefix = '') {
   at('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
   if (test && !result && innings.length > 1) {
     const { lead } = score;
-    if (chasing) at('board-extras').textContent = `${count(m.teams[s.batting].players.length - 1 - s.wickets, 'wicket')} left`;
+    if (chasing) at('board-extras').textContent = `${count(s.size - 1 - s.wickets, 'wicket')} left`;
     at('board-rate').textContent = chasing ? `Need ${target - s.runs} to win`
       : lead ? `${lead > 0 ? 'Lead' : 'Trail'} by ${Math.abs(lead)}` : 'Scores level';
   }
@@ -174,6 +174,11 @@ function undoName(event) {
   if (event.type === 'innings') return event.followOn ? 'follow-on' : isTest(match) ? 'start of innings' : 'start of second innings';
   if (event.type === 'declare') return 'declaration';
   if (event.type === 'draw') return 'draw';
+  if (event.type === 'swap') return 'change of strike';
+  if (event.type === 'retire') return 'retirement';
+  if (event.type === 'join') return 'late player';
+  if (event.type === 'close') return 'end of innings';
+  if (event.type === 'bowler' && event.fix) return 'correction of bowler';
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
   if (event.extras) return EXTRAS[event.extras.type].undo;
@@ -193,16 +198,41 @@ function askNext() {
   const s = inningsNow();
   if (!s.need) return;
   const batting = s.need === 'batter';
-  $('pick-title').textContent = question(s).title;
-  $('pick-list').replaceChildren(...(batting ? waitingBatters(s, match) : freeBowlers(s, match)).map((p) => {
+  const options = (batting ? waitingBatters(s) : freeBowlers(s)).map((p) => ({
+    name: player(batting ? s.batting : s.bowling, p),
+    ...(batting ? hurtFigures(s, p) : bowlingFigures(s, p)),
+    choose: () => addEvent({ type: s.need, player: p }),
+  }));
+  if (batting && !yetToBat(s).length) {
+    options.push({ name: 'Nobody can bat', note: 'Ends the innings', choose: () => addEvent({ type: 'close' }) });
+  }
+  pickFrom(question(s).title, options);
+}
+
+const bowlingFigures = (s, p) => {
+  const b = s.bowlers.find((x) => x.player === p);
+  return b ? { figures: `${oversText(b.balls)} overs, ${b.wickets}/${b.runs}` } : {};
+};
+const hurtFigures = (s, p) => {
+  const b = s.batters.find((x) => x.player === p);
+  return b ? { figures: `${b.runs} (${b.balls})`, note: 'Retired hurt, can carry on' } : {};
+};
+
+// A question with a list of answers: [{ name, figures, note, choose }]
+function pickFrom(title, options) {
+  $('pick-title').textContent = title;
+  $('pick-list').replaceChildren(...options.map(({ name, figures = '', note = '', choose }) => {
     const button = document.createElement('button');
     button.type = 'button';
-    const bowled = s.bowlers.find((b) => b.player === p);
-    button.append(row(player(batting ? s.batting : s.bowling, p),
-      bowled && !batting ? `${oversText(bowled.balls)} overs, ${bowled.wickets}/${bowled.runs}` : ''));
+    button.append(row(name, figures));
+    if (note) {
+      const small = document.createElement('small');
+      small.textContent = note;
+      button.append(small);
+    }
     button.addEventListener('click', () => {
       $('pick').close();
-      addEvent({ type: s.need, player: p });
+      choose();
     });
     return button;
   }));
@@ -281,7 +311,8 @@ $('extra-wicket').addEventListener('click', () => {
 });
 
 $('undo').addEventListener('click', () => {
-  match.events.pop();
+  const last = match.events.pop();
+  if (last.type === 'join') match.teams[last.team].players.pop(); // Always the last in the list.
   hush();
   saveMatches();
   showScore();

@@ -329,9 +329,9 @@ select { width: 100%; height: 52px; padding: 0 12px; border: 1px solid var(--fie
 #teams .main-button { margin-bottom: 4px; }
 #teams .empty { margin-top: 12px; }
 .pick-list button small { display: block; font-size: 14px; font-weight: 500; }
-#team-form { text-align: left; }
+.team-form { text-align: left; }
 #team-form .outline-button { margin: 10px 0 0; border-color: var(--wicket); }
-#team-close { display: block; margin-inline: auto; }
+#team-close, #names-close { display: block; margin-inline: auto; }
 .team-players { display: grid; gap: 8px; }
 .team-players .player-row input:last-child { border-width: 1px; border-color: var(--field-border); }
 
@@ -340,7 +340,7 @@ select { width: 100%; height: 52px; padding: 0 12px; border: 1px solid var(--fie
 .voice-choices button { min-height: 54px; border: 1px solid var(--field-border); border-radius: 12px; background: var(--surface); font-weight: 600; }
 .voice-choices b { margin-right: 4px; font-size: 20px; }
 .voice-choices [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
-.sheet .note { margin: 10px 0 0; font-size: 15px; }
+.sheet .note { margin: 10px 0 0; font-size: 15px; font-weight: 400; }
 #voice p { margin-top: 4px; margin-bottom: 0; }
 
 /* Wagon wheel. The ground is dark green in day and night modes, and these line colors

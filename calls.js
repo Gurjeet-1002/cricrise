@@ -47,7 +47,7 @@ function callText(match, score, words) {
   const { current: s, result } = score;
   const said = [];
   if (event?.type === 'ball') said.push(ballCall(event, words));
-  else if (event?.type !== 'declare' && event?.type !== 'draw') return '';
+  else if (!s.done || !['declare', 'draw', 'retire', 'close'].includes(event?.type)) return '';
   if (result) {
     said.push(result.winner !== null ? words.won(match.teams[result.winner].name) : words[result.by]);
   } else if (s.done) {
