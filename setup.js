@@ -114,51 +114,112 @@ form.addEventListener('submit', (event) => {
 });
 
 // Coin toss. The result goes into the draft when the coin lands.
-let spin = null;
+const FLIGHT = 1500; // Milliseconds in the air, then two bounces, then a wobble.
+const BOUNCED = 2150;
+const SETTLED = 2900;
+let spin = 0; // The running animation frame, or 0.
 const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
+
+$('coin-edge').innerHTML = Array.from({ length: 48 }, (_, i) =>
+  `<i style="transform:rotateZ(${i * 7.5}deg) translateY(-64px) rotateX(90deg)"></i>`).join('');
+
+// Draws the coin at a moment of the flip. Heads needs whole turns, and tails half a turn more.
+function poseCoin(ms, side) {
+  const hop = (from, to, height) => {
+    const p = (ms - from) / (to - from);
+    return p > 0 && p < 1 ? 4 * height * p * (1 - p) : 0;
+  };
+  const height = hop(0, FLIGHT, 112) + hop(FLIGHT, 1920, 30) + hop(1920, BOUNCED, 8);
+  const turned = 1 - (1 - Math.min(ms / BOUNCED, 1)) ** 1.5;
+  const angle = turned * (side === 'heads' ? 2160 : 2340);
+  const air = Math.sin(Math.PI * Math.min(ms / BOUNCED, 1));
+  const left = Math.max(0, 1 - Math.max(0, ms - BOUNCED) / (SETTLED - BOUNCED));
+  const wobble = ms > BOUNCED ? 15 * left ** 2 : 0;
+  const phase = (ms - BOUNCED) / 58;
+  const tilt = 20 + wobble * Math.sin(phase);
+
+  $('coin').style.transform = `translate3d(0, ${-height}px, ${height * .5}px) rotateX(${tilt}deg)`
+    + ` rotateY(${air * 24 + wobble * (1 - Math.cos(phase)) * .6}deg) rotateZ(${air * -16}deg) rotateX(${angle}deg)`;
+  const facing = Math.cos((angle + tilt) * Math.PI / 180);
+  $('coin').style.setProperty('--dark', (.6 * (1 - Math.abs(facing))).toFixed(3));
+  $('coin').style.setProperty('--glint', `${(Math.sin((angle + tilt * 3) * Math.PI / 180) * 110 - 40).toFixed(1)}%`);
+  $('coin-shadow').style.transform = `scale(${1 - height / 260})`;
+  $('coin-shadow').style.opacity = .75 - height / 260;
+}
+
+function burst() {
+  if (reducedMotion.matches) return;
+  for (let i = 0; i < 28; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'bit';
+    bit.style.background = ['#ffd75e', '#ffffff', '#d13438', '#b7f34a'][i % 4];
+    $('coin').parentElement.append(bit);
+    const angle = (i / 28) * 2 * Math.PI;
+    const far = 80 + (i * 37) % 70;
+    const x = Math.cos(angle) * far;
+    const y = Math.sin(angle) * far * .8 - 40;
+    bit.animate([
+      { transform: 'translate(0, 0) scale(.4)', opacity: 1 },
+      { transform: `translate(${x}px, ${y}px) rotate(${i * 50}deg)`, opacity: 1, offset: .5, easing: 'ease-in' },
+      { transform: `translate(${x * 1.15}px, ${y + 90}px) rotate(${i * 110}deg)`, opacity: 0 },
+    ], { duration: 1100, easing: 'cubic-bezier(.1, .8, .3, 1)' }).onfinish = () => bit.remove();
+  }
+}
 
 $('open-coin').addEventListener('click', () => {
   for (const t of [0, 1]) $('coin-name' + t).textContent = teamName(draft, t);
-  $('coin').style.transform = '';
   $('coin-options').hidden = $('coin-cancel').hidden = $('flip').hidden = false;
-  $('coin-result').textContent = '';
-  $('flip').textContent = 'Flip';
+  $('coin-choice').hidden = true;
+  $('coin-side').textContent = $('coin-result').textContent = '';
+  poseCoin(0, 'heads');
   $('coin-toss').showModal();
 });
 
 $('flip').addEventListener('click', () => {
-  if ($('coin-options').hidden) return $('coin-toss').close();
   const caller = Number(picked('coinCaller'));
   const call = picked('coinCall');
   const side = flipCoin();
-  const end = `rotateX(${side === 'heads' ? 1800 : 1980}deg)`;
   $('coin-options').hidden = $('coin-cancel').hidden = $('flip').hidden = true;
-  $('coin-result').textContent = `${teamName(draft, caller)} called ${call}…`;
+  $('coin-result').textContent = `${teamName(draft, caller)} called ${call}`;
 
-  spin = $('coin').animate([
-    { transform: 'translateY(0) rotateX(0)', easing: 'cubic-bezier(.2, .6, .4, 1)' },
-    { transform: 'translateY(-110px) rotateX(1000deg)', easing: 'cubic-bezier(.6, 0, .8, .4)' },
-    { transform: `translateY(0) ${end}` },
-  ], reducedMotion.matches ? 1 : 1900);
-  spin.onfinish = () => {
-    spin = null;
-    $('coin').style.transform = end;
-    draft.tossWinner = coinWinner(caller, call, side);
-    draft.decision = null;
-    clearError('toss');
+  let start = null;
+  const frame = (now) => {
+    start ??= now;
+    const ms = reducedMotion.matches ? SETTLED : Math.min(now - start, SETTLED);
+    poseCoin(ms, side);
+    if (ms < SETTLED) spin = requestAnimationFrame(frame);
+    else land(caller, call, side);
+  };
+  spin = requestAnimationFrame(frame);
+});
+
+function land(caller, call, side) {
+  spin = 0;
+  draft.tossWinner = coinWinner(caller, call, side);
+  draft.decision = null;
+  changed();
+  fill();
+  $('coin-side').textContent = side === 'heads' ? 'Heads!' : 'Tails!';
+  $('coin-result').textContent = `${teamName(draft, draft.tossWinner)} won the toss`;
+  $('coin-choice').hidden = false;
+  navigator.vibrate?.(60);
+  burst();
+}
+
+for (const button of $('coin-choice').children) {
+  button.addEventListener('click', () => {
+    draft.decision = button.value;
     changed();
     fill();
-    $('coin-result').textContent = `It's ${side}. ${teamName(draft, draft.tossWinner)} won the toss.`;
-    $('flip').textContent = 'Choose bat or bowl';
-    $('flip').hidden = false;
-    $('flip').focus();
-  };
-});
+    $('coin-toss').close();
+  });
+}
 $('coin-cancel').addEventListener('click', () => $('coin-toss').close());
 $('coin-toss').addEventListener('close', () => {
-  if (spin) spin.cancel(); // Closed before landing, so there is no result.
-  else if ($('coin-options').hidden) $('decision').scrollIntoView({ block: 'center' });
-  spin = null;
+  if ($('coin-toss').open) return; // Already reopened.
+  cancelAnimationFrame(spin); // Closed before landing, so there is no result.
+  if (!spin && $('coin-options').hidden) $('decision').scrollIntoView({ block: 'center' });
+  spin = 0;
 });
 
 // Summary before scoring starts. Returns false when the setup isn't complete.

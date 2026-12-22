@@ -186,30 +186,42 @@ input::placeholder { color: var(--text); opacity: .6; }
 }
 
 /* Coin toss */
-.coin-stage { height: 230px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 14px; perspective: 700px; }
-.coin { position: relative; width: 112px; height: 112px; transform-style: preserve-3d; }
-.coin > * { position: absolute; inset: 0; border-radius: 50%; }
-.coin i { background: #a8761a; }
-.coin i:nth-child(1) { transform: translateZ(-4.5px); }
-.coin i:nth-child(2) { transform: translateZ(-3px); }
-.coin i:nth-child(3) { transform: translateZ(-1.5px); }
-.coin i:nth-child(5) { transform: translateZ(1.5px); }
-.coin i:nth-child(6) { transform: translateZ(3px); }
-.coin i:nth-child(7) { transform: translateZ(4.5px); }
-.coin b {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  background: linear-gradient(135deg, #ffe08a, #f0b429); border: 5px solid #d39a22; color: #4a3000;
-  font-size: 18px; backface-visibility: hidden;
+.coin-stage {
+  position: relative; height: 290px; margin: 14px 0; border-radius: 18px; overflow: hidden; perspective: 620px;
+  background: radial-gradient(ellipse 70% 45% at 50% 82%, #2f8a57, transparent), #0b3b25;
+  transition: height .25s;
 }
-.coin .heads { transform: translateZ(6px); }
-.coin .tails { transform: rotateX(180deg) translateZ(6px); }
-.coin svg { width: 44px; height: 36px; stroke-width: 3; }
-#coin-toss { text-align: center; max-height: calc(100% - 24px); }
+.coin { position: absolute; left: calc(50% - 64px); bottom: 26px; width: 128px; height: 128px; transform-style: preserve-3d; will-change: transform; }
+#coin-shadow { position: absolute; left: calc(50% - 66px); bottom: 10px; width: 132px; height: 26px; background: radial-gradient(closest-side, #000, transparent); }
+#coin-edge { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+#coin-edge i {
+  position: absolute; width: 9px; height: 14px; margin: -7px 0 0 -4.5px;
+  background: linear-gradient(90deg, #7a4d08, #ffdf85 45%, #a86f14);
+}
+.face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; backface-visibility: hidden; transform: translateZ(7px); }
+.face.tails { transform: rotateX(180deg) translateZ(7px); }
+.face svg { display: block; width: 100%; height: 100%; stroke: none; stroke-width: 5; }
+.face .beads { stroke: #9a6510; stroke-width: 2.6; stroke-dasharray: .1 6.57; }
+.face text { font: 800 15px system-ui, sans-serif; letter-spacing: .06em; text-anchor: middle; }
+.face .low { stroke: #7a4d08; transform: translate(1.3px, 1.5px); }
+.face .high { stroke: #fff6cf; transform: translate(-1.1px, -1.2px); }
+.face .mid { stroke: #c98d20; }
+.face text.low { fill: #fff0b0; stroke: none; }
+.face text.high { fill: none; stroke: none; }
+.face text.mid { fill: #5e3a04; stroke: none; }
+.shade, .glint { position: absolute; inset: 0; }
+.shade { background: #2b1700; opacity: var(--dark, 0); }
+.glint { background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / .75) 50%, transparent 62%); transform: translateX(var(--glint, 0)); }
+.bit { position: absolute; left: calc(50% - 4px); bottom: 86px; width: 8px; height: 12px; border-radius: 2px; }
+#coin-toss { text-align: center; max-height: calc(100% - 24px); padding: 20px; }
+#coin-toss:has(#coin-options:not([hidden])) .coin-stage { height: 176px; }
 #coin-options p { margin: 12px 0 6px; font-weight: 600; }
-#coin-result { min-height: 28px; margin: 14px 0; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
-#coin-cancel { margin-top: 8px; }
-#coin-result:empty { min-height: 0; margin: 20px 0; }
-#coin-toss:has(#coin-options:not([hidden])) .coin-stage { height: 142px; }
+#coin-side { display: block; font-size: 44px; line-height: 1.1; font-weight: 800; animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+#coin-side:empty { display: none; }
+#coin-result { margin: 4px 0 18px; font-size: 20px; font-weight: 650; overflow-wrap: anywhere; }
+#coin-result:empty { margin: 16px 0 0; }
+#coin-cancel { margin-top: 4px; }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
 
 .ready-card { padding: 24px 20px; border-radius: 20px; background: var(--accent); color: var(--on-accent); overflow-wrap: anywhere; }
 .ready-card h2 { margin: 4px 0 12px; font-size: 30px; line-height: 1.15; }
