@@ -1,6 +1,8 @@
 # Cricket Scorer
 
-A free, fast scoring web app for gully and local cricket. It is being built to run in a phone's browser and to work offline.
+A free, fast mobile app for scoring gully and local cricket. It is being built for Android and iPhone, to install from a link and work offline.
+
+See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Status
 

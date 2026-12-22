@@ -2,18 +2,57 @@
 
 What we plan to build, in order. Each phase should work well before the next one starts.
 
+## Mobile first
+
+This is a mobile app. Every screen is designed for a phone before anything else.
+
+- Works on Android and iPhone, held upright in one hand
+- Installs from a link to the home screen and opens full screen, like any other app
+- Large buttons that are easy to tap and read in sunlight
+- Scoring works without internet
+- The screen stays on while scoring, on phones that allow it
+- Later: Google Play Store, then Apple App Store (both charge a fee)
+
 ## 1. Scoring
 
+### Core
 - The six steps in [README.md](README.md): match setup, ball-by-ball scoring, extras and undo, second innings, scorecard, and saved matches
-- Voice calls: the app says each result aloud ("single", "four", "six", "wicket") in Punjabi, Hindi, or English, with a mute button
-- Charts: Wagon Wheel, Manhattan, Worm, run rate, and MVP
+- Resume a match from the same ball if the app closes or the phone dies
+- Toss coin
+- Saved teams, so regular players don't have to be typed again
 - Day and night modes, then custom color themes
+
+### Gully rules
+Each rule can be switched on or off for a match.
+- Last man batting
+- One-tip-one-hand catches
+- No LBW
+- Wides and no-balls: 1 run, 2 runs, or no extra ball
+
+### During the match
+- Add a late player, correct a name, swap the strike, or change the bowler
+- Retired hurt and substitute fielders
+- Rain and short matches: reduce the overs, edit the target, or end early (no official DLS calculation at first)
+- Super over for tied matches
+
+### Voice calls
+- The app says each result aloud ("single", "four", "six", "wicket") in Punjabi, Hindi, or English, with a mute button
+- Milestones: fifties, hundreds, hat-tricks, and runs needed near the end
+
+### Results
+- Charts: Wagon Wheel, Manhattan, Worm, run rate, and MVP
+- Result image to share on WhatsApp and Instagram
+- Backup of matches to a file, and restore from it
+
+### Language
+- Buttons and menus in Punjabi, Hindi, and English
 
 ## 2. Live score on other phones
 
 - Open a match with a link, QR code, or short match code
 - Viewers can watch but not change the score
 - Fair play: undone and edited balls stay visible to viewers, the other team can flag a ball, and both teams confirm the final result
+- Change of scorer: pass scoring to another phone during a match
 - Logins and player profiles with career stats, awards, and badges
 
 ## 3. Tournaments
@@ -33,6 +72,14 @@ What we plan to build, in order. Each phase should work well before the next one
 
 - Follow teams and players
 - "Looking for" posts to find players, teams, and opponents
+
+## Later
+
+- Match reminders
+- Ground booking
+- Umpire and scorer profiles
+- Splitting match fees between players
+- Test-style matches with two innings per team
 
 ## Not planned
 
