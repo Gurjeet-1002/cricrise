@@ -43,7 +43,7 @@ Each rule can be switched on or off for a match.
 
 ### Results
 - Wagon wheel and batter v bowler figures (done)
-- Charts: Manhattan, Worm, run rate, and MVP
+- Charts: Manhattan, Worm, run rate, and best player (done)
 - Result image to share on WhatsApp and Instagram
 - Backup of matches to a file, and restore from it
 

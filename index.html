@@ -321,9 +321,53 @@
       </section>
       <a id="share" class="main-button" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
       <button id="copy" class="outline-button" type="button">Copy scorecard</button>
+      <button id="open-charts" class="outline-button" type="button">Charts and best player</button>
       <button id="open-details" class="outline-button" type="button"></button>
       <div id="card-innings"></div>
       <button id="fix" class="text-button" type="button">Fix a mistake in this match</button>
+    </main>
+  </div>
+
+  <div id="charts" class="dashboard" hidden>
+    <header>
+      <button class="icon-button" type="button" data-back aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <h1 id="charts-title" tabindex="-1">Charts</h1>
+    </header>
+    <main>
+      <section class="card-top">
+        <p id="charts-teams"></p>
+        <h2 id="charts-status"></h2>
+      </section>
+      <section class="innings">
+        <h2 id="best-title"></h2>
+        <p id="best-name" class="best-name"></p>
+        <div id="best-list"></div>
+        <details>
+          <summary>How points work</summary>
+          <p>1 for each run, 1 more for a four, and 2 more for a six. 20 for each wicket and 10 for a maiden over. 10 for each catch, stumping, or run out. This is CricRise's own system.</p>
+        </details>
+      </section>
+      <section class="innings">
+        <h2>Manhattan</h2>
+        <p id="manhattan-about"></p>
+        <div id="manhattan"></div>
+      </section>
+      <section class="innings">
+        <h2>Worm</h2>
+        <p>Total runs after each over.</p>
+        <div id="worm"></div>
+      </section>
+      <section class="innings">
+        <h2>Run rate</h2>
+        <p>Average runs an over, up to that point.</p>
+        <div id="rates"></div>
+      </section>
+      <section class="innings">
+        <details>
+          <summary>See all the numbers</summary>
+          <div id="chart-numbers"></div>
+        </details>
+      </section>
     </main>
   </div>
 
@@ -638,6 +682,8 @@
   <script src="voice.js"></script>
   <script src="card.js"></script>
   <script src="matches.js"></script>
+  <script src="stats.js"></script>
+  <script src="charts.js"></script>
   <script src="wagon.js"></script>
   <script src="live.js"></script>
   <script src="watch.js"></script>

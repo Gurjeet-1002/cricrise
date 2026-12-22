@@ -68,6 +68,7 @@ function showCard() {
   $('copy').textContent = 'Copy scorecard';
   $('open-details').textContent = match.wagon ? 'Wagon wheels and batter v bowler' : 'Batter v bowler';
   $('open-details').hidden = !match.events.some((event) => event.type === 'ball');
+  $('open-charts').hidden = $('open-details').hidden;
   $('fix').hidden = !scoreMatch(match).result;
   return true;
 }

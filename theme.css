@@ -13,6 +13,8 @@
   --on-accent: #2b2100;
   --wicket: #c62828;
   --on-wicket: #ffffff;
+  --team0: #257de0; /* team colors in charts, tested for color blindness */
+  --team1: #f47230;
 }
 
 /* Keep the two night blocks below identical. */
@@ -30,6 +32,8 @@
     --on-accent: #17240a;
     --wicket: #d13438;
     --on-wicket: #ffffff;
+    --team0: #338ced;
+    --team1: #e76624;
   }
 }
 
@@ -46,4 +50,6 @@
   --on-accent: #17240a;
   --wicket: #d13438;
   --on-wicket: #ffffff;
+  --team0: #338ced;
+  --team1: #e76624;
 }

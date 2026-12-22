@@ -106,6 +106,7 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
     falls: [], // The score each time a wicket fell.
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
+    overs: [], // For the charts: { runs, wickets } in each over, and { total, down, balls } after it.
     over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
     done: null, // 'chased', 'all out', 'overs', 'declared', 'closed', or 'drawn'
     need: null, // What must be chosen before the next ball: 'batter' or 'bowler'
@@ -126,12 +127,22 @@ function scoreInnings(match, events = match.events, batting = match.battingFirst
       if (!s.done) [s.size, s.bowlingSize] = [sizes[batting], sizes[1 - batting]];
     } else if (event.type === 'ball') ballBowled(s, event, match);
     settleLastMan(s);
+    countOver(s);
   }
   if (!s.done) {
     if (s.striker === null || (s.nonStriker === null && !s.alone)) s.need = 'batter';
     else if (s.bowler === null) s.need = 'bowler';
   }
   return s;
+}
+
+// Adds whatever the last event changed to the over it happened in. A batter who retires out
+// between overs is counted in the over before.
+function countOver(s) {
+  const over = s.overs.at(-1);
+  if (!over) return;
+  const before = s.overs.at(-2) || { total: 0, down: 0 };
+  Object.assign(over, { runs: s.runs - before.total, wickets: s.wickets - before.down, total: s.runs, down: s.wickets, balls: s.balls });
 }
 
 // Works out if the last batter is alone. Alone, they face every ball.
@@ -177,6 +188,7 @@ function ballBowled(s, ball, match) {
   if (s.overDone) {
     s.over = [];
     s.overRuns = 0;
+    s.overs.push({ runs: 0, wickets: 0 });
     s.overDone = false;
   }
   const batter = s.batters.find((b) => b.player === ball.striker);

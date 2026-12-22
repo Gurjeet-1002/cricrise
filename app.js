@@ -30,7 +30,7 @@ systemDark.addEventListener('change', showMode);
 
 // Screens
 function show(screen) {
-  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score', 'card', 'matches', 'details', 'teams', 'watch']) $(id).hidden = id !== screen;
+  for (const id of ['tutorial', 'dashboard', 'setup', 'ready', 'score', 'card', 'matches', 'details', 'charts', 'teams', 'watch']) $(id).hidden = id !== screen;
   if (screen === 'tutorial') {
     $('slides').scrollLeft = 0;
     showSlide();
@@ -42,11 +42,12 @@ function show(screen) {
 // history.state.depth counts how many screens we are from the dashboard.
 function showCurrent() {
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score', '#card': 'card', '#matches': 'matches', '#details': 'details', '#teams': 'teams', '#watch': 'watch' }[location.hash.split('=')[0]] || 'dashboard';
+  let screen = { '#setup': 'setup', '#ready': 'ready', '#score': 'score', '#card': 'card', '#matches': 'matches', '#details': 'details', '#charts': 'charts', '#teams': 'teams', '#watch': 'watch' }[location.hash.split('=')[0]] || 'dashboard';
   if (screen === 'ready' && !showReady()) screen = 'setup';
   if (screen === 'score' && !showScore()) screen = 'dashboard';
   if (screen === 'card' && !showCard()) screen = 'dashboard';
   if (screen === 'details' && !showDetails()) screen = 'dashboard';
+  if (screen === 'charts' && !showCharts()) screen = 'dashboard';
   if (screen === 'watch') showWatch();
   else stopWatching();
   if (screen === 'teams') showTeams();
@@ -54,7 +55,7 @@ function showCurrent() {
   if (screen === 'matches') showMatches();
   show(screen);
   scrollTo(0, 0);
-  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', card: 'card-title', matches: 'matches-title', details: 'details-title', teams: 'teams-title', watch: 'watch-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
+  $({ setup: 'setup-title', ready: 'ready-title', score: 'score-title', card: 'card-title', matches: 'matches-title', details: 'details-title', charts: 'charts-title', teams: 'teams-title', watch: 'watch-title', dashboard: 'home-title' }[screen]).focus({ preventScroll: true });
   if (screen === 'score') askOpeners();
 }
 const depth = () => history.state?.depth || 0;
@@ -65,7 +66,7 @@ function go(screen) {
 function goBack() {
   if (depth()) return history.back();
   // Opened straight on this screen, so there is nothing to go back to.
-  history.replaceState(null, '', { '#ready': '#setup', '#card': '#score', '#details': '#card' }[location.hash] || location.pathname);
+  history.replaceState(null, '', { '#ready': '#setup', '#card': '#score', '#details': '#card', '#charts': '#card' }[location.hash] || location.pathname);
   showCurrent();
 }
 // Opens a screen so that going back from it leads to the dashboard.
@@ -137,7 +138,7 @@ const features = {
   live: { name: 'Watch live', screen: 'watch', text: 'Enter a match code or open a link to follow the score from another phone.', icon: '<circle cx="12" cy="12" r="2"/><path d="M8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>' },
   voice: { name: 'Voice calls', ready: true, text: 'Hear every ball called in Punjabi, Hindi, or English. The app asks when you start a match, and you can change it any time with the speaker button on the scoring screen.', icon: '<path d="M4 9v6h4l6 5V4L8 9zM18 9a4 4 0 0 1 0 6"/>' },
   tournaments: { name: 'Tournaments', text: 'Run a tournament with fixtures, a points table, net run rate, and leaderboards.', icon: '<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8"/>' },
-  stats: { name: 'Stats and charts', text: 'See the Manhattan, Worm, run rate, and MVP charts.', icon: '<path d="M4 21v-7M12 21V9M20 21V3"/>' },
+  stats: { name: 'Stats and charts', ready: true, open: () => openCharts(), text: 'The Manhattan, Worm, run rate, and best player for each match. Score a match first, and its charts will be here.', icon: '<path d="M4 21v-7M12 21V9M20 21V3"/>' },
   players: { name: 'Players', text: 'Player profiles with career stats, awards, and comparisons.', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3-6 8-6s8 2 8 6"/>' },
   community: { name: 'Community', text: 'Follow teams and players, and find people for your next match.', icon: '<path d="M4 4h16v12H10l-5 4v-4H4z"/>' },
 };
@@ -150,7 +151,8 @@ $('tiles').innerHTML = Object.entries(features)
 $('dashboard').addEventListener('click', (event) => {
   const button = event.target.closest('[data-feature]');
   if (!button) return;
-  const { name, text, screen, ready } = features[button.dataset.feature];
+  const { name, text, screen, ready, open } = features[button.dataset.feature];
+  if (open?.()) return;
   if (screen) return go(screen);
   $('info-title').textContent = name;
   $('info-text').textContent = ready ? text : `Coming soon. ${text}`;

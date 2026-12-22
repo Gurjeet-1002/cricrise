@@ -5,6 +5,8 @@ Every change to the app is listed here, newest first.
 ## 2026-12-23
 
 ### Added
+- Charts for every match: Manhattan, Worm, and run rate. Slide along a chart to see each over, or open the table of all the numbers.
+- Best player, from points for runs, wickets, maidens, catches, stumpings, and run outs.
 - Gully rules, each switched on or off in match setup: last man batting, one-tip-one-hand catches, and no LBW.
 - Fix something, on the scoring screen: swap the strike, change or correct the bowler, retire a batter hurt or out, add a late player, and correct team and player names. Undo works on everything except names, which can be corrected again.
 
