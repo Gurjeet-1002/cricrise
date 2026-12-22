@@ -27,6 +27,10 @@ Scores are shared through a Firebase Realtime Database. The rules in [database.r
 
 The Firebase settings in `live.js` are public by design. They are not passwords.
 
+## Offline
+
+`sw.js` keeps a copy of the app on the phone. After changing any app file, run `node tools/stamp.js` before committing, or phones won't get the change. The tests fail if this was missed.
+
 ## Tests
 
 The match rules have automatic tests. Run them with `node --test`.

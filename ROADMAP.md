@@ -9,7 +9,7 @@ This is a mobile app. Every screen is designed for a phone before anything else.
 - Works on Android and iPhone, held upright in one hand
 - Installs from a link to the home screen and opens full screen, like any other app
 - Large buttons that are easy to tap and read in sunlight
-- Scoring works without internet
+- Scoring works without internet (done)
 - The screen stays on while scoring, on phones that allow it
 - Later: Google Play Store, then Apple App Store (both charge a fee)
 

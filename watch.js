@@ -29,7 +29,7 @@ function listen() {
   source.addEventListener('error', () => {
     // It tries again by itself, unless the database refused.
     watching.status = source.readyState === EventSource.CLOSED ? "Couldn't open this match. Try again later."
-      : 'No connection. Showing the last score.';
+      : watching.state ? 'No connection. Showing the last score.' : 'No connection. It will keep trying.';
     drawWatch();
   });
 }
