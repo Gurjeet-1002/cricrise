@@ -1,4 +1,6 @@
-# Cricket Scorer
+<img src="logo.svg" width="96" alt="CricRise logo: three rising stumps with a red ball">
+
+# CricRise
 
 A free, fast mobile app for scoring gully and local cricket. It is being built for Android and iPhone, to install from a link and work offline.
 
@@ -6,7 +8,7 @@ See [ROADMAP.md](ROADMAP.md) for all planned features and [CHANGELOG.md](CHANGEL
 
 ## Status
 
-Just started. The color theme is ready; the first screen comes next.
+Just started. The name, logo, and color theme are ready; the first screen comes next.
 
 ## Plan
 
