@@ -1,5 +1,5 @@
 // Scoring rules with no screen code. A match keeps a list of events (batter in, bowler on,
-// ball bowled), and the score is always worked out from that list. Undo removes the last event.
+// ball bowled, second innings started), and the score is always worked out from that list. Undo removes the last event.
 // Players are stored by their place in the team, so shared names never get mixed up.
 
 const WICKETS = {
@@ -11,19 +11,39 @@ const WICKETS = {
   hitwicket: { name: 'Hit wicket', bowler: true },
 };
 
-function scoreInnings(match) {
+// The whole match: its innings, the target, and the result once it's over.
+function scoreMatch(match) {
+  const split = match.events.findIndex((event) => event.type === 'innings');
+  const first = scoreInnings(match, split < 0 ? match.events : match.events.slice(0, split));
+  const target = first.runs + 1;
+  if (split < 0) return { innings: [first], current: first, target, chasing: false, result: null };
+  const second = scoreInnings(match, match.events.slice(split + 1), first.bowling, target);
+  return { innings: [first, second], current: second, target, chasing: true, result: decide(match, first, second) };
+}
+
+function decide(match, first, second) {
+  if (!second.done) return null;
+  if (second.runs > first.runs) {
+    const margin = match.teams[second.batting].players.length - 1 - second.wickets;
+    return { winner: second.batting, by: 'wicket', margin, ballsLeft: match.overs * 6 - second.balls };
+  }
+  if (second.runs === first.runs) return { winner: null, by: 'tie', margin: 0, ballsLeft: 0 };
+  return { winner: first.batting, by: 'run', margin: first.runs - second.runs, ballsLeft: 0 };
+}
+
+function scoreInnings(match, events = match.events, batting = match.battingFirst, target = null) {
   const s = {
-    batting: match.battingFirst, bowling: 1 - match.battingFirst,
+    batting, bowling: 1 - batting, target,
     runs: 0, wickets: 0, balls: 0,
     striker: null, nonStriker: null, bowler: null, lastBowler: null,
     batters: [], bowlers: [],
     extras: { wide: 0, noball: 0, bye: 0, legbye: 0 },
     freeHit: false, // Is the next ball a free hit?
     over: [], overRuns: 0, overDone: true, // The current over, or the last one until the next ball.
-    done: null, // 'all out' or 'overs'
+    done: null, // 'chased', 'all out', or 'overs'
     need: null, // What must be chosen before the next ball: 'batter' or 'bowler'
   };
-  for (const event of match.events) {
+  for (const event of events) {
     if (event.type === 'batter') batterIn(s, event.player);
     else if (event.type === 'bowler') bowlerOn(s, event.player);
     else ballBowled(s, event, match);
@@ -114,7 +134,8 @@ function ballBowled(s, ball, match) {
   if (type === 'noball') s.freeHit = Boolean(match.extras.freeHit);
   else if (type !== 'wide') s.freeHit = false; // A wide doesn't use up a free hit.
 
-  if (s.wickets === match.teams[s.batting].players.length - 1) s.done = 'all out';
+  if (s.target !== null && s.runs >= s.target) s.done = 'chased';
+  else if (s.wickets === match.teams[s.batting].players.length - 1) s.done = 'all out';
   else if (s.balls === match.overs * 6) s.done = 'overs';
 }
 
@@ -146,8 +167,18 @@ const freeBowlers = (s, match) =>
   match.teams[s.bowling].players.map((_, p) => p).filter((p) => p !== s.lastBowler);
 
 const oversText = (balls) => `${Math.floor(balls / 6)}.${balls % 6}`;
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function resultText(match, { winner, by, margin, ballsLeft }) {
+  if (by === 'tie') return 'Match tied';
+  const left = ballsLeft ? `, with ${count(ballsLeft, 'ball')} left` : '';
+  return `${match.teams[winner].name} won by ${count(margin, by)}${left}`;
+}
+function needText(match, s) {
+  return `${match.teams[s.batting].name} need ${count(s.target - s.runs, 'run')} from ${count(match.overs * 6 - s.balls, 'ball')}`;
+}
+
 const runRate = (runs, balls) => (balls ? (runs * 6 / balls).toFixed(2) : '0.00');
 
 if (typeof module !== 'undefined') {
-  module.exports = { scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

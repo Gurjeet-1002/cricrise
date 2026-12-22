@@ -5,6 +5,9 @@ Every change to the app is listed here, newest first.
 ## 2026-12-22
 
 ### Added
+- The second innings: the target, runs needed, balls left, and the rate needed.
+- The result: who won and by how much, or a tie. Undo can reopen a finished match.
+- Recent matches on the dashboard show both teams' scores and the result.
 - Extras: wides, no-balls, byes, and leg byes, using the rules chosen for the match. Wickets on extras are limited to the ones that are allowed.
 - An optional free hit after a no-ball.
 - Ball-by-ball scoring for the first innings of a white-ball match: runs, six kinds of wicket, automatic strike changes, and a new bowler each over.

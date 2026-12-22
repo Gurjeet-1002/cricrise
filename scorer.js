@@ -6,7 +6,7 @@ function readMatches(json) {
   try {
     const list = JSON.parse(json);
     return Array.isArray(list) ? list.filter((m) => {
-      try { scoreInnings(m); return Boolean(m.id); } catch { return false; }
+      try { scoreMatch(m); return Boolean(m.id); } catch { return false; }
     }) : [];
   } catch { return []; }
 }
@@ -40,18 +40,22 @@ function addEvent(event) {
   askNext();
 }
 
+const inningsNow = () => scoreMatch(match).current;
 const player = (team, p) => match.teams[team].players[p].label;
 
 function showScore() {
   if (!match) return false;
-  const s = scoreInnings(match);
+  const { innings, current: s, target, chasing, result } = scoreMatch(match);
   const team = match.teams[s.batting].name;
   $('score-title').textContent = `${match.teams[0].name} vs ${match.teams[1].name}`;
-  $('board-team').textContent = team;
+  $('board-team').textContent = chasing && !result ? `${team} chasing ${target}` : team;
   $('board-score').textContent = `${s.runs}/${s.wickets}`;
   $('board-overs').textContent = `${oversText(s.balls)} of ${match.overs} ${match.overs === 1 ? 'over' : 'overs'}`;
   $('board-rate').textContent = `Run rate ${runRate(s.runs, s.balls)}`;
-  $('board-extras').textContent = `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
+  const left = match.overs * 6 - s.balls;
+  $('board-score').classList.toggle('long', $('board-score').textContent.length > 4);
+  if (chasing && !result) $('board-rate').textContent = `Need ${target - s.runs} off ${left}`;
+  $('board-extras').textContent = chasing && !result ? `Rate needed ${runRate(target - s.runs, left)}` : `Extras ${Object.values(s.extras).reduce((sum, n) => sum + n, 0)}`;
   $('free-hit').hidden = !s.freeHit || Boolean(s.done);
 
   const rows = [s.striker, s.nonStriker].filter((p) => p !== null).sort((a, b) =>
@@ -80,9 +84,14 @@ function showScore() {
   $('choose').hidden = !s.need;
   $('choose').textContent = question(s).button;
   $('innings-over').hidden = !s.done;
-  if (s.done) {
-    $('innings-title').textContent = `${team} ${s.runs}/${s.wickets}`;
-    $('innings-text').textContent = `${s.done === 'all out' ? 'All out' : 'Innings complete'} in ${oversText(s.balls)} overs. ${match.teams[s.bowling].name} need ${s.runs + 1} to win.`;
+  $('start-second').hidden = chasing || !s.done;
+  if (result) {
+    $('innings-title').textContent = resultText(match, result);
+    $('innings-text').textContent = innings.map((n) =>
+      `${match.teams[n.batting].name} ${n.runs}/${n.wickets} (${oversText(n.balls)} overs)`).join('\n');
+  } else if (s.done) {
+    $('innings-title').textContent = `${match.teams[s.bowling].name} need ${target} to win`;
+    $('innings-text').textContent = `${team} ${s.done === 'all out' ? 'were all out for' : 'made'} ${s.runs}/${s.wickets} in ${oversText(s.balls)} overs.`;
   }
   const last = match.events.at(-1);
   $('undo').hidden = !last;
@@ -124,6 +133,7 @@ const EXTRAS = {
 };
 
 function undoName(event) {
+  if (event.type === 'innings') return 'start of second innings';
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
   if (event.extras) return EXTRAS[event.extras.type].undo;
@@ -139,7 +149,7 @@ function question(s) {
 }
 
 function askNext() {
-  const s = scoreInnings(match);
+  const s = inningsNow();
   if (!s.need) return;
   const batting = s.need === 'batter';
   $('pick-title').textContent = question(s).title;
@@ -159,11 +169,12 @@ function askNext() {
   $('pick').scrollTop = 0;
 }
 $('choose').addEventListener('click', askNext);
+$('start-second').addEventListener('click', () => addEvent({ type: 'innings' }));
 $('pick-close').addEventListener('click', () => $('pick').close());
 
 $('keys').addEventListener('click', ({ target }) => {
   const runs = target.closest('[data-runs]');
-  if (runs) addEvent(makeBall(scoreInnings(match), Number(runs.dataset.runs)));
+  if (runs) addEvent(makeBall(inningsNow(), Number(runs.dataset.runs)));
   const extra = target.closest('[data-extra]');
   if (extra) openExtra(extra.dataset.extra);
 });
@@ -195,7 +206,7 @@ function openExtra(type) {
       button.setAttribute('aria-label', `${title}: ${n}`);
       button.addEventListener('click', () => {
         $('extra').close();
-        addEvent(makeBall(scoreInnings(match), kind === 'runs' ? n : 0, null, { type, ran: kind === 'ran' ? n : 0 }));
+        addEvent(makeBall(inningsNow(), kind === 'runs' ? n : 0, null, { type, ran: kind === 'ran' ? n : 0 }));
       });
       return button;
     }));
@@ -224,7 +235,7 @@ $('open-wicket').addEventListener('click', () => openWicket(null));
 
 function openWicket(type) {
   extraType = type;
-  const s = scoreInnings(match);
+  const s = inningsNow();
   wicketForm.reset();
   const possible = possibleWickets(s, type);
   for (const radio of wicketForm.elements.how) {
@@ -248,7 +259,7 @@ function openWicket(type) {
 function showWicketForm() {
   const how = WICKETS[answer('how')];
   const runout = answer('how') === 'runout';
-  const s = scoreInnings(match);
+  const s = inningsNow();
   $('fielder-row').hidden = !how?.fielder;
   if (how?.fielder) $('fielder-title').textContent = how.fielder;
   $('runout-rows').hidden = !runout;
@@ -261,7 +272,7 @@ wicketForm.addEventListener('change', showWicketForm);
 
 wicketForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  const s = scoreInnings(match);
+  const s = inningsNow();
   const how = answer('how');
   const runout = how === 'runout';
   const problem = !how ? 'Choose how the batter got out.'
@@ -290,14 +301,19 @@ $('wicket-close').addEventListener('click', () => $('wicket').close());
 function showRecent() {
   $('no-matches').hidden = matches.length > 0;
   $('recent').replaceChildren(...matches.slice(0, 5).map((m) => {
-    const s = scoreInnings(m);
+    const { innings, current: s, chasing, result } = scoreMatch(m);
     const button = document.createElement('button');
     button.type = 'button';
-    const line = row(`${m.teams[0].name} vs ${m.teams[1].name}`, `${s.runs}/${s.wickets}`);
+    const lines = m.teams.map((team, t) => {
+      const n = innings.find((x) => x.batting === t);
+      return row(team.name, n ? `${n.runs}/${n.wickets}` : 'Yet to bat');
+    });
     const note = document.createElement('small');
-    note.textContent = s.done ? 'First innings complete'
-      : `${m.teams[s.batting].name} batting, ${oversText(s.balls)} of ${m.overs} overs. Tap to continue.`;
-    button.append(line, note);
+    note.textContent = result ? resultText(m, result)
+      : s.done ? 'Second innings next. Tap to continue.'
+      : chasing ? `${needText(m, s)}. Tap to continue.`
+      : `${oversText(s.balls)} of ${m.overs} overs. Tap to continue.`;
+    button.append(...lines, note);
     button.addEventListener('click', () => openMatch(m.id));
     return button;
   }));
