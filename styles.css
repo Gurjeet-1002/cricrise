@@ -177,6 +177,9 @@ input::placeholder { color: var(--text); opacity: .6; }
 .players summary span { flex: 1; font-weight: 650; overflow-wrap: anywhere; }
 .players summary small { font-size: 15px; }
 .player-list { display: grid; gap: 8px; padding: 4px 14px 14px; }
+.player-row { display: flex; gap: 8px; }
+.player-row input:last-child { flex: 0 0 76px; padding: 0 8px; text-align: center; border-width: 2px; border-color: var(--text); }
+.same-names { margin: 0 14px 12px; padding: 10px 14px; border-radius: 12px; background: var(--accent); color: var(--on-accent); overflow-wrap: anywhere; }
 .players .error { margin: 0 14px 12px; }
 .error { outline: 0; margin-top: 10px; padding: 10px 14px; border-radius: 12px; background: var(--wicket); color: var(--on-wicket); font-weight: 600; overflow-wrap: anywhere; }
 

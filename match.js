@@ -4,7 +4,8 @@ const MAX_PLAYERS = 11;
 const MAX_OVERS = 50;
 
 function newDraft() {
-  const team = () => ({ name: '', players: Array(MAX_PLAYERS).fill('') });
+  const blank = () => Array(MAX_PLAYERS).fill('');
+  const team = () => ({ name: '', players: blank(), numbers: blank() });
   return { teams: [team(), team()], size: MAX_PLAYERS, overs: '10', customOvers: '', tossWinner: null, decision: null };
 }
 
@@ -18,6 +19,7 @@ function readDraft(json) {
   draft.teams.forEach((team, t) => {
     team.name = text(saved.teams?.[t]?.name);
     team.players = team.players.map((_, p) => text(saved.teams?.[t]?.players?.[p]));
+    team.numbers = team.numbers.map((_, p) => text(saved.teams?.[t]?.numbers?.[p]).slice(0, 3));
   });
   if (Number.isInteger(saved.size) && saved.size >= MIN_PLAYERS && saved.size <= MAX_PLAYERS) draft.size = saved.size;
   if (['5', '10', '20', 'custom'].includes(saved.overs)) draft.overs = saved.overs;
@@ -30,24 +32,36 @@ function readDraft(json) {
 const tidy = (name) => name.trim().replace(/\s+/g, ' ');
 const teamName = (draft, t) => tidy(draft.teams[t].name) || ['Team A', 'Team B'][t];
 
+const playerNames = (draft, t) =>
+  draft.teams[t].players.slice(0, draft.size).map((name, p) => tidy(name) || `Player ${p + 1}`);
+
+// Groups of teammates who share a name, ignoring capitals: [{ name, players: [0, 4] }]
+function sameNames(draft, t) {
+  const groups = new Map();
+  playerNames(draft, t).forEach((name, p) => {
+    const key = name.toLowerCase();
+    if (!groups.has(key)) groups.set(key, { name, players: [] });
+    groups.get(key).players.push(p);
+  });
+  return [...groups.values()].filter((group) => group.players.length > 1);
+}
+
 // Returns { errors } when something needs fixing, or { match } when it's ready.
 function checkDraft(draft) {
   const errors = {};
   const names = [teamName(draft, 0), teamName(draft, 1)];
   if (names[0].toLowerCase() === names[1].toLowerCase()) errors.teams = 'Give the two teams different names.';
 
-  const players = draft.teams.map((team) =>
-    team.players.slice(0, draft.size).map((name, p) => tidy(name) || `Player ${p + 1}`));
-  players.forEach((list, t) => {
-    const seen = new Set();
-    for (const name of list) {
-      if (seen.has(name.toLowerCase())) {
-        errors['players' + t] = `${names[t]} has two players called ${name}. Change one of them.`;
-        break;
+  for (const t of [0, 1]) {
+    for (const { name, players } of sameNames(draft, t)) {
+      const numbers = players.map((p) => draft.teams[t].numbers[p].trim());
+      if (numbers.some((number) => !/^\d+$/.test(number))) {
+        errors['players' + t] ??= `Give each ${name} in ${names[t]} a number.`;
+      } else if (new Set(numbers.map(Number)).size < numbers.length) {
+        errors['players' + t] ??= `Each ${name} in ${names[t]} needs a different number.`;
       }
-      seen.add(name.toLowerCase());
     }
-  });
+  }
 
   const typed = draft.overs === 'custom' ? draft.customOvers.trim() : draft.overs;
   const overs = /^\d+$/.test(typed) ? Number(typed) : 0;
@@ -60,15 +74,30 @@ function checkDraft(draft) {
   return {
     match: {
       overs,
-      teams: names.map((name, t) => ({ name, players: players[t] })),
+      teams: names.map((name, t) => ({ name, players: listPlayers(draft, t) })),
       toss: { winner: draft.tossWinner, decision: draft.decision },
       battingFirst: draft.decision === 'bat' ? draft.tossWinner : 1 - draft.tossWinner,
     },
   };
 }
 
+// Each player gets a label that can't be confused with anyone else in the match:
+// a number when a teammate shares the name, and the team when an opponent does.
+function listPlayers(draft, t) {
+  const shared = new Set(sameNames(draft, t).flatMap((group) => group.players));
+  const opponents = new Set(playerNames(draft, 1 - t).map((name) => name.toLowerCase()));
+  return playerNames(draft, t).map((name, p) => {
+    const number = shared.has(p) ? draft.teams[t].numbers[p].trim() : null;
+    // "Player 1" and so on are in every unnamed team, so they stay short.
+    const typed = tidy(draft.teams[t].players[p]) !== '';
+    const team = typed && opponents.has(name.toLowerCase()) ? teamName(draft, t) : null;
+    const extra = [team, number].filter(Boolean).join(', ');
+    return { name, number, label: extra ? `${name} (${extra})` : name };
+  });
+}
+
 // The browser's secure random numbers, so nobody can guess or steer the result.
 const flipCoin = () => (crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? 'heads' : 'tails');
 const coinWinner = (caller, call, side) => (call === side ? caller : 1 - caller);
 
-if (typeof module !== 'undefined') module.exports = { newDraft, readDraft, checkDraft, flipCoin, coinWinner };
+if (typeof module !== 'undefined') module.exports = { newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner };

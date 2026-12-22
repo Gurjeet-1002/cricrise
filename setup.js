@@ -5,7 +5,8 @@ const form = $('setup-form');
 
 for (const t of [0, 1]) {
   $('players' + t).innerHTML = Array.from({ length: MAX_PLAYERS }, (_, p) =>
-    `<input id="player-${t}-${p}" data-team="${t}" data-player="${p}" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player ${p + 1}" aria-label="Player ${p + 1}">`).join('');
+    `<div class="player-row"><input id="player-${t}-${p}" data-team="${t}" data-player="${p}" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Player ${p + 1}" aria-label="Player ${p + 1}">`
+    + `<input id="number-${t}-${p}" data-team="${t}" data-number="${p}" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="next" placeholder="No." aria-label="Number for player ${p + 1}" hidden></div>`).join('');
 }
 
 // Labels and counts that depend on other fields.
@@ -18,7 +19,16 @@ function refresh() {
     $('players-title' + t).textContent = `${teamName(draft, t)} players`;
     const named = draft.teams[t].players.slice(0, draft.size).filter((name) => name.trim()).length;
     $('players-count' + t).textContent = named ? `${named} of ${draft.size} named` : 'Optional';
-    [...$('players' + t).children].forEach((input, p) => { input.hidden = p >= draft.size; });
+    const groups = sameNames(draft, t);
+    const shared = new Set(groups.flatMap((group) => group.players));
+    [...$('players' + t).children].forEach((row, p) => {
+      row.hidden = p >= draft.size;
+      row.lastElementChild.hidden = !shared.has(p);
+    });
+    $('same-names' + t).hidden = !groups.length;
+    $('same-names' + t).textContent = groups.map(({ name, players }) =>
+      `${teamName(draft, t)} has ${players.length} players called ${name}.`).join(' ')
+      + ' Give each one a number, like their shirt number, so their runs and wickets don\'t get mixed up.';
   }
   $('custom-overs-row').hidden = draft.overs !== 'custom';
   $('decision').hidden = draft.tossWinner === null;
@@ -30,7 +40,10 @@ function refresh() {
 function fill() {
   for (const t of [0, 1]) {
     $('team' + t).value = draft.teams[t].name;
-    draft.teams[t].players.forEach((name, p) => { $(`player-${t}-${p}`).value = name; });
+    draft.teams[t].players.forEach((name, p) => {
+      $(`player-${t}-${p}`).value = name;
+      $(`number-${t}-${p}`).value = draft.teams[t].numbers[p];
+    });
   }
   $('custom-overs').value = draft.customOvers;
   for (const radio of form.querySelectorAll('[type=radio]')) radio.checked = String(draft[radio.name]) === radio.value;
@@ -53,7 +66,10 @@ function showErrors(errors) {
 const clearError = (key) => { $('error-' + key).hidden = true; };
 
 form.addEventListener('input', ({ target }) => {
-  if (target.dataset.player) {
+  if (target.dataset.number) {
+    draft.teams[target.dataset.team].numbers[target.dataset.number] = target.value;
+    clearError('players' + target.dataset.team);
+  } else if (target.dataset.player) {
     draft.teams[target.dataset.team].players[target.dataset.player] = target.value;
     clearError('players' + target.dataset.team);
   } else if (target.dataset.team) {
@@ -252,9 +268,9 @@ function showReady() {
   $('ready-format').textContent = `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each, ${draft.size} players a side`;
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
-    $('ready-list' + i).replaceChildren(...team.players.map((name) => {
+    $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {
       const item = document.createElement('li');
-      item.textContent = name;
+      item.textContent = label;
       return item;
     }));
   });

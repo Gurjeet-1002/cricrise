@@ -1,7 +1,7 @@
 // Run with: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { newDraft, readDraft, checkDraft, flipCoin, coinWinner } = require('../match.js');
+const { newDraft, readDraft, sameNames, checkDraft, flipCoin, coinWinner } = require('../match.js');
 
 const ready = (changes = {}) => ({ ...newDraft(), tossWinner: 0, decision: 'bat', ...changes });
 
@@ -9,7 +9,7 @@ test('blank names get defaults', () => {
   const { match } = checkDraft(ready());
   assert.deepEqual(match.teams.map((t) => t.name), ['Team A', 'Team B']);
   assert.equal(match.teams[0].players.length, 11);
-  assert.equal(match.teams[1].players[10], 'Player 11');
+  assert.equal(match.teams[1].players[10].label, 'Player 11');
   assert.equal(match.overs, 10);
 });
 
@@ -33,17 +33,53 @@ test('team names must differ, ignoring capitals and spaces', () => {
   assert.ok(checkDraft(draft).errors.teams);
 });
 
-test('player names must differ within a team, but only among those playing', () => {
+test('teammates with the same name need different numbers', () => {
   const draft = ready({ size: 6 });
-  draft.teams[1].players[0] = 'Aman';
+  const [team] = draft.teams;
+  team.name = 'Tigers';
+  team.players[0] = 'Aman';
+  team.players[8] = 'Aman';
+  assert.ok(checkDraft(draft).match, 'only players in the match count');
+
+  team.players[1] = ' aman ';
+  assert.deepEqual(sameNames(draft, 0), [{ name: 'Aman', players: [0, 1] }]);
+  assert.match(checkDraft(draft).errors.players0, /Give each Aman in Tigers a number/);
+  team.numbers[0] = '7';
+  assert.match(checkDraft(draft).errors.players0, /Give each/);
+  for (const same of ['7', '07']) {
+    team.numbers[1] = same;
+    assert.match(checkDraft(draft).errors.players0, /different number/);
+  }
+  team.numbers[1] = 'x';
+  assert.match(checkDraft(draft).errors.players0, /Give each/);
+  team.numbers[1] = '18';
+  const { players } = checkDraft(draft).match.teams[0];
+  assert.deepEqual(players.slice(0, 3).map((p) => p.label), ['Aman (7)', 'aman (18)', 'Player 3']);
+});
+
+test('a typed name can match a default one', () => {
+  const draft = ready();
+  draft.teams[1].players[0] = 'Player 3';
+  assert.ok(checkDraft(draft).errors.players1);
+});
+
+test('opponents with the same name get their team name', () => {
+  const draft = ready();
+  draft.teams[0].name = 'Tigers';
+  draft.teams[1].name = 'Lions';
   draft.teams[0].players[0] = 'Aman';
-  assert.ok(checkDraft(draft).match);
-  draft.teams[0].players[8] = 'Aman';
-  assert.ok(checkDraft(draft).match);
-  draft.teams[0].players[1] = 'aman';
-  assert.ok(checkDraft(draft).errors.players0);
-  draft.teams[0].players[1] = 'Player 3';
-  assert.ok(checkDraft(draft).errors.players0);
+  draft.teams[1].players[4] = 'AMAN';
+  let { teams } = checkDraft(draft).match;
+  assert.equal(teams[0].players[0].label, 'Aman (Tigers)');
+  assert.equal(teams[1].players[4].label, 'AMAN (Lions)');
+  assert.equal(teams[0].players[1].label, 'Player 2');
+
+  draft.teams[0].players[1] = 'Aman';
+  draft.teams[0].numbers[0] = '7';
+  draft.teams[0].numbers[1] = '18';
+  ({ teams } = checkDraft(draft).match);
+  assert.deepEqual(teams[0].players.slice(0, 2).map((p) => p.label), ['Aman (Tigers, 7)', 'Aman (Tigers, 18)']);
+  assert.equal(teams[1].players[4].label, 'AMAN (Lions)');
 });
 
 test('custom overs must be a whole number from 1 to 50', () => {
@@ -60,6 +96,15 @@ test('a saved draft comes back, and a damaged one is safe', () => {
   for (const bad of [null, '', '{', 'null', '5', '{"teams":7,"size":99,"overs":3,"tossWinner":"x"}']) {
     assert.deepEqual(readDraft(bad), newDraft());
   }
+});
+
+test('a draft saved before numbers existed still loads', () => {
+  const old = ready();
+  old.teams[0].players[0] = 'Aman';
+  for (const team of old.teams) delete team.numbers;
+  const draft = readDraft(JSON.stringify(old));
+  assert.equal(draft.teams[0].players[0], 'Aman');
+  assert.equal(draft.teams[0].numbers.length, 11);
 });
 
 test('a correct call wins the toss, and a wrong call loses it', () => {
