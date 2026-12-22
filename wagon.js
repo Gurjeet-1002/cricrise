@@ -1,27 +1,68 @@
 // Wagon wheel: marking shots while scoring, and the details screen that shows them.
 // Uses match and askNext from scorer.js, table and element from card.js, and score.js.
 
-// The ground from above. The batter is near the middle, facing down towards the bowler.
-const GROUND = `<circle class="grass" r="100"/><circle class="ring" r="55"/><rect class="pitch" x="-5" y="-19" width="10" height="38" rx="1"/>
-  <text y="-82">Behind batter</text><text y="90">Straight</text>`;
-
-$('shot-ground').innerHTML = `${GROUND}<circle class="batter" cx="${BATTER[0]}" cy="${BATTER[1]}" r="4"/>`;
+// The ground from above, cut into regions. The batter is in the middle, facing down.
+// For a left-hander everything is flipped, so third man is on the other side.
+function drawGround(left, runsIn = null) {
+  const flip = ([x, y]) => `${(left ? -x : x).toFixed(1)} ${y.toFixed(1)}`;
+  const slices = REGIONS.map((name, i) =>
+    `<path class="slice" data-region="${i}" d="M0 0L${flip(pointIn(i, 100, 0))}A100 100 0 0 ${left ? 1 : 0} ${flip(pointIn(i, 100, 1))}Z"/>`);
+  return `${slices.join('')}<circle class="ring" r="50"/><rect class="pitch" x="-4" y="0" width="8" height="30" rx="1"/>
+    <g class="shots"></g><circle class="batter" r="4"/>${REGIONS.map((name, i) => {
+    const [x, y] = flip(pointIn(i, 70)).split(' ');
+    return `<text x="${x}" y="${runsIn ? y - 3 : Number(y) + 3}">${name}</text>${runsIn ? `<text class="total" x="${x}" y="${Number(y) + 9}">${runsIn[i]}</text>` : ''}`;
+  }).join('')}`;
+}
 
 let shotBall = null; // The ball being marked. It's already saved, so skipping is always safe.
+let shotBatter = null;
 function askShot(ball) {
   shotBall = ball;
-  $('shot-text').textContent = `${runs(ball.runs)}. Tap the place on the ground.`;
+  shotBatter = match.teams[inningsNow().batting].players[ball.striker];
+  $('shot-text').textContent = `${runs(ball.runs)}. Tap the region.`;
+  $('hand-title').textContent = `${shotBatter.label} bats`;
+  for (const radio of document.querySelectorAll('[name=hand]')) radio.checked = (radio.value === 'left') === Boolean(shotBatter.left);
+  drawShotGround();
   $('shot').showModal();
 }
-$('shot-ground').addEventListener('click', ({ clientX, clientY }) => {
-  if (!shotBall) return;
+function drawShotGround() {
+  $('shot-ground').innerHTML = drawGround(shotBatter.left);
+  for (const slice of $('shot-ground').querySelectorAll('.slice')) {
+    slice.setAttribute('role', 'button');
+    slice.setAttribute('tabindex', '0');
+    slice.setAttribute('aria-label', REGIONS[slice.dataset.region]);
+  }
+}
+for (const radio of document.querySelectorAll('[name=hand]')) {
+  radio.addEventListener('change', () => {
+    shotBatter.left = radio.value === 'left';
+    saveMatches();
+    drawShotGround();
+  });
+}
+// The slice that was tapped decides the region. The exact spot is only for drawing the line.
+$('shot-ground').addEventListener('click', ({ target, clientX, clientY }) => {
+  const slice = target.closest('.slice');
+  if (!slice || !shotBall) return;
   const box = $('shot-ground').getBoundingClientRect();
-  const x = ((clientX - box.left) / box.width) * 210 - 105;
-  const y = ((clientY - box.top) / box.height) * 210 - 105;
+  const x = ((clientX - box.left) / box.width) * 206 - 103;
+  const y = ((clientY - box.top) / box.height) * 206 - 103;
+  markShot(Number(slice.dataset.region), [shotBatter.left ? -x : x, y]);
+});
+$('shot-ground').addEventListener('keydown', (event) => {
+  const slice = event.target.closest('.slice');
+  if (!slice || !shotBall || (event.key !== 'Enter' && event.key !== ' ')) return;
+  event.preventDefault();
+  const region = Number(slice.dataset.region);
+  markShot(region, pointIn(region, 60));
+});
+function markShot(region, [x, y]) {
+  shotBall.region = region;
   shotBall.shot = placeShot(x, y, shotBall.runs);
   saveMatches();
+  showScore();
   finishShot();
-});
+}
 $('shot-skip').addEventListener('click', finishShot);
 
 function finishShot() {
@@ -77,27 +118,37 @@ function showWheel(s, scoring) {
   $('wheel-off').hidden = Boolean(match.wagon);
   $('wheel').hidden = !match.wagon;
   if (!match.wagon) return;
-  const marked = scoring.filter((ball) => ball.shot);
+  const marked = scoring.filter(shotOf);
   const svg = (tag, attributes) => {
     const made = document.createElementNS('http://www.w3.org/2000/svg', tag);
     for (const [name, value] of Object.entries(attributes)) made.setAttribute(name, value);
     return made;
   };
   const kind = (ball) => SHOTS.find((shot) => shot.has(ball.runs));
-  $('wheel-ground').innerHTML = GROUND;
+  const isLeft = (p) => Boolean(match.teams[s.batting].players[p].left);
+  const left = chosen.batter !== '' && isLeft(chosen.batter);
+  const totals = regionTotals(marked);
+  $('wheel-ground').innerHTML = drawGround(left, totals.map((region) => region.runs));
   // Boundaries go on top, so they aren't hidden under the singles.
   for (const ball of [...marked].sort((a, b) => a.runs - b.runs)) {
-    const [x, y] = ball.shot;
-    const ends = { x1: BATTER[0], y1: BATTER[1], x2: x, y2: y };
+    const { spot, region } = shotOf(ball);
+    const [x, y] = [left ? -spot[0] : spot[0], spot[1]];
+    const ends = { x1: 0, y1: 0, x2: x, y2: y };
     const shot = svg('g', { class: `shot ${kind(ball).className}` });
     shot.append(svg('line', ends), svg('circle', { cx: x, cy: y, r: 2.6 }), svg('line', { ...ends, class: 'touch' }));
     shot.addEventListener('click', () => {
-      $('wheel-note').textContent = `${player(s.batting, ball.striker)}: ${runs(ball.runs)} off ${player(s.bowling, ball.bowler)}`;
+      $('wheel-note').textContent = `${player(s.batting, ball.striker)}: ${runs(ball.runs)} to ${REGIONS[region].toLowerCase()}, off ${player(s.bowling, ball.bowler)}`;
     });
-    $('wheel-ground').append(shot);
+    $('wheel-ground').querySelector('.shots').append(shot);
   }
-  $('wheel-ground').append(svg('circle', { class: 'batter', cx: BATTER[0], cy: BATTER[1], r: 3 }));
   $('wheel-ground').setAttribute('aria-label', `Wagon wheel with ${count(marked.length, 'shot')}`);
+  const all = totals.reduce((sum, region) => sum + region.runs, 0);
+  $('regions').replaceChildren(...(all ? [table('Region', [['Runs', 'Runs'], ['Shots', 'Shots'], ['Share', 'Share of runs']],
+    totals.filter((region) => region.shots).sort((a, b) => b.runs - a.runs)
+      .map((region) => ({ name: region.name, cells: [region.runs, region.shots, `${Math.round(region.runs * 100 / all)}%`] })))] : []));
+  if (chosen.batter === '' && marked.some((ball) => isLeft(ball.striker))) {
+    $('regions').append(element('p', 'Shots by left-handed batters are flipped, so the region names match.'));
+  }
   $('wheel-key').replaceChildren(...SHOTS.map((shot) => {
     const item = element('li', '', shot.className);
     item.append(element('i'), `${shot.name}: ${scoring.filter((ball) => shot.has(ball.runs)).length}`);

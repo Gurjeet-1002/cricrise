@@ -160,7 +160,8 @@ function undoName(event) {
   if (event.type !== 'ball') return `choice of ${event.type}`;
   if (event.wicket) return 'wicket';
   if (event.extras) return EXTRAS[event.extras.type].undo;
-  return event.runs === 0 ? 'dot ball' : event.runs === 1 ? '1 run' : `${event.runs} runs`;
+  const shot = shotOf(event);
+  return (event.runs ? runs(event.runs) : 'dot ball') + (shot ? ` to ${REGIONS[shot.region].toLowerCase()}` : '');
 }
 
 // What the app needs to know before the next ball.

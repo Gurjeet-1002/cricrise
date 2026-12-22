@@ -277,20 +277,46 @@ function matchUps(s) {
   return [...pairs.values()].sort((a, b) => b.runs - a.runs || a.balls - b.balls);
 }
 
-// The wagon wheel is drawn on a circle: the boundary is 100 from the middle (0, 0), and the
-// batter stands at BATTER, facing down. Fours and sixes always finish on the boundary.
-const BATTER = [0, -15];
+// The wagon wheel. The batter is in the middle, facing down, and the boundary is 100 away.
+// The ground has eight equal regions, starting behind the batter and going round by the off
+// side. Shots are saved as if everyone bats right-handed, so a region has one place for all.
+const REGIONS = ['Third man', 'Point', 'Cover', 'Long off', 'Long on', 'Midwicket', 'Square leg', 'Fine leg'];
+
+function regionAt([x, y]) {
+  const turn = (Math.atan2(-x, -y) / (2 * Math.PI) + 1) % 1;
+  return Math.floor(turn * REGIONS.length) % REGIONS.length;
+}
+// The point at a distance from the batter, part of the way (0 to 1) across a region.
+function pointIn(region, distance, part = .5) {
+  const angle = ((region + part) / REGIONS.length) * 2 * Math.PI;
+  return [-Math.sin(angle) * distance, -Math.cos(angle) * distance];
+}
+// Fours and sixes always reach the boundary. Other shots stay inside it.
 function placeShot(x, y, runs) {
-  const [bx, by] = BATTER;
-  const [dx, dy] = [x - bx, y - by];
-  const inside = Math.hypot(x, y) <= 97;
-  if ((inside && runs < 4) || (!dx && !dy)) return [Math.round(x), Math.round(y)];
-  // Where the line from the batter through this point crosses the circle.
-  const edge = runs < 4 ? 97 : 100;
-  const a = dx * dx + dy * dy;
-  const b = bx * dx + by * dy;
-  const far = (-b + Math.sqrt(b * b - a * (bx * bx + by * by - edge * edge))) / a;
-  return [Math.round(bx + dx * far), Math.round(by + dy * far)];
+  const distance = Math.hypot(x, y);
+  const scale = (runs >= 4 ? 100 : Math.min(distance, 92)) / distance;
+  return [Math.round(x * scale), Math.round(y * scale)];
+}
+// Where a ball went: { spot, region }, or null when it wasn't marked. The first version of
+// the wheel saved no region and had the batter 15 higher up.
+function shotOf({ shot, region, runs }) {
+  if (!shot) return null;
+  if (region !== undefined) return { spot: shot, region };
+  const [x, y] = [shot[0], shot[1] + 15];
+  if (!x && !y) return null;
+  const spot = placeShot(x, y, runs);
+  return { spot, region: regionAt(spot) };
+}
+// Runs and shots in each region, for the balls that were marked.
+function regionTotals(balls) {
+  const totals = REGIONS.map((name) => ({ name, runs: 0, shots: 0 }));
+  for (const ball of balls) {
+    const shot = shotOf(ball);
+    if (!shot) continue;
+    totals[shot.region].runs += ball.runs;
+    totals[shot.region].shots++;
+  }
+  return totals;
 }
 
 // How a batter got out, the way scorecards write it: "c Raj b Vik".
@@ -330,5 +356,5 @@ function shareText(match) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
+  module.exports = { REGIONS, regionAt, pointIn, shotOf, regionTotals, matchUps, placeShot, scoreText, leadText, scoreCard, outText, statusText, shareText, scoreMatch, resultText, needText, scoreInnings, makeBall, possibleWickets, lastWicket, waitingBatters, freeBowlers, oversText, runRate };
 }

@@ -184,14 +184,6 @@
           </details>
         </fieldset>
         <fieldset>
-          <legend>Add a wagon wheel?</legend>
-          <p id="wagon-text">It shows where each batter hits the ball. After every scoring shot, you tap where the ball went.</p>
-          <div class="choices two" role="radiogroup" aria-describedby="wagon-text">
-            <label><input type="radio" name="wagon" value="yes"><span>Yes</span></label>
-            <label><input type="radio" name="wagon" value="no"><span>No</span></label>
-          </div>
-        </fieldset>
-        <fieldset>
           <legend>Who won the toss?</legend>
           <button id="open-coin" class="outline-button" type="button">Flip a coin</button>
           <div class="choices two">
@@ -308,11 +300,12 @@
       </div>
       <section id="wheel" class="innings">
         <h2>Wagon wheel</h2>
-        <svg id="wheel-ground" class="ground" viewBox="-105 -105 210 210" role="img"></svg>
+        <svg id="wheel-ground" class="ground" viewBox="-103 -103 206 206" role="img"></svg>
         <ul id="wheel-key" class="wheel-key"></ul>
         <p id="wheel-note" role="status"></p>
+        <div id="regions"></div>
       </section>
-      <p id="wheel-off" class="empty">The wagon wheel was off for this match. You can turn it on when you set up a match.</p>
+      <p id="wheel-off" class="empty">The wagon wheel was off for this match. The app asks about it each time you start a match.</p>
       <section class="innings">
         <h2>Batter v bowler</h2>
         <div id="versus"></div>
@@ -338,10 +331,23 @@
     <button id="pick-close" class="text-button" type="button">Not now</button>
   </dialog>
 
+  <dialog id="wagon-ask" class="sheet" aria-labelledby="wagon-title">
+    <h2 id="wagon-title">Turn on the wagon wheel?</h2>
+    <p>After each scoring shot, you tap the part of the ground where the ball went. You can't turn it on later in this match.</p>
+    <button id="wagon-yes" class="main-button" type="button">Yes, turn it on</button>
+    <button id="wagon-no" class="outline-button" type="button">No, start without it</button>
+    <button id="wagon-cancel" class="text-button" type="button">Cancel</button>
+  </dialog>
+
   <dialog id="shot" class="sheet" aria-labelledby="shot-title">
     <h2 id="shot-title">Where did the ball go?</h2>
     <p id="shot-text"></p>
-    <svg id="shot-ground" class="ground" viewBox="-105 -105 210 210" aria-hidden="true"></svg>
+    <svg id="shot-ground" class="ground" viewBox="-103 -103 206 206" role="group" aria-label="Regions of the ground"></svg>
+    <p id="hand-title"></p>
+    <div class="choices two" role="radiogroup" aria-labelledby="hand-title">
+      <label><input type="radio" name="hand" value="right"><span>Right-handed</span></label>
+      <label><input type="radio" name="hand" value="left"><span>Left-handed</span></label>
+    </div>
     <button id="shot-skip" class="outline-button" type="button">Skip</button>
   </dialog>
 

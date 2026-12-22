@@ -11,7 +11,6 @@ const CHOICES = {
   noBallRuns: ['1', '0', '2'],
   noBallAgain: ['yes', 'no'],
   freeHit: ['no', 'yes'],
-  wagon: ['no', 'yes'],
 };
 
 function newDraft() {
@@ -95,7 +94,6 @@ function checkDraft(draft) {
         noBall: { runs: Number(draft.noBallRuns), again: draft.noBallAgain === 'yes' },
         freeHit: !test && draft.freeHit === 'yes',
       },
-      wagon: draft.wagon === 'yes', // Ask where each scoring shot went?
       teams: names.map((name, t) => ({ name, players: listPlayers(draft, t) })),
       toss: { winner: draft.tossWinner, decision: draft.decision },
       battingFirst: draft.decision === 'bat' ? draft.tossWinner : 1 - draft.tossWinner,

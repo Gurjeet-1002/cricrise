@@ -275,7 +275,7 @@ function showReady() {
   const length = match.type === 'test' ? 'Test match, two innings each' : `${match.overs} ${match.overs === 1 ? 'over' : 'overs'} each`;
   $('ready-format').textContent = `${length}, ${draft.size} players a side`;
   const rule = ({ runs: n, again }) => `${runs(n)}, ${again ? 'bowled again' : 'not bowled again'}`;
-  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}\nWagon wheel: ${match.wagon ? 'on' : 'off'}`;
+  $('ready-extras').textContent = `Wide: ${rule(match.extras.wide)}\nNo-ball: ${rule(match.extras.noBall)}${match.extras.freeHit ? ', then a free hit' : ''}`;
   [batting, bowling].forEach((team, i) => {
     $('ready-name' + i).textContent = team.name;
     $('ready-list' + i).replaceChildren(...team.players.map(({ label }) => {
@@ -287,13 +287,20 @@ function showReady() {
   return true;
 }
 
-$('start-scoring').addEventListener('click', () => {
+// The last question before the first ball.
+$('start-scoring').addEventListener('click', () => $('wagon-ask').showModal());
+$('wagon-yes').addEventListener('click', () => begin(true));
+$('wagon-no').addEventListener('click', () => begin(false));
+$('wagon-cancel').addEventListener('click', () => $('wagon-ask').close());
+
+function begin(wagon) {
+  $('wagon-ask').close();
   const { match } = checkDraft(draft);
   // Keep the teams for next time, but every match needs its own toss.
   draft.tossWinner = draft.decision = null;
   changed();
   fill();
-  startMatch(match);
-});
+  startMatch({ ...match, wagon });
+}
 
 fill();
